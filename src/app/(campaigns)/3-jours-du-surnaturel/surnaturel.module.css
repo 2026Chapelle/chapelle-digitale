@@ -275,3 +275,23 @@
   .hero .actions{margin-top:8px}
   .hero .strip{padding:7px 0}
 }
+
+
+/* R2.3 — dedicated countdown and spiritual orientations immediately after hero. */
+.countSection{background:radial-gradient(ellipse at 5% 0%,rgba(40,139,175,.13),transparent 60%),#10131e;border-bottom:1px solid var(--line);padding:clamp(30px,4.5vw,58px) 0;position:relative}
+.countSection .countIntro{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,4vw,60px);align-items:center}
+.countSection .countIntro h2{font-size:clamp(29px,3.5vw,48px);margin-top:9px!important;line-height:1.08}
+.countSection .countIntro .copy{font-size:14px;margin-top:10px!important;line-height:1.5}
+.countSection .countdown{max-width:none;margin:0;gap:10px}
+.countSection .countdown>div{padding:clamp(12px,2vw,20px) 4px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(244,210,141,.19);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.countSection .countdown strong{font-size:clamp(26px,4vw,48px);font-weight:800;line-height:1.08}
+.countSection .countdown small{display:block;margin-top:7px;font-size:12px;letter-spacing:.02em}
+.countSection .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:clamp(22px,3vw,36px);padding:20px 0 0}
+.countSection .strip span{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.055em}
+.countSection .strip span:nth-child(2){justify-content:center}
+.countSection .strip span:nth-child(3){justify-content:flex-end}
+.countSection .strip b{font-size:16px;color:var(--gold);font-variant-numeric:tabular-nums}
+.hero .grid{padding-block:clamp(16px,3vh,40px)}
+.hero .portalVisual{max-height:none}
+@media(max-width:850px){.countSection .countIntro{grid-template-columns:1fr;gap:20px}.countSection .strip span{font-size:10px;gap:5px}.countSection .strip b{font-size:13px}}
+@media(max-width:480px){.countSection .countdown{gap:6px}.countSection .countdown>div{padding:12px 3px;border-radius:10px}.countSection .countdown small{font-size:10px}.countSection .strip{grid-template-columns:1fr;gap:10px}.countSection .strip span:nth-child(n){justify-content:flex-start}.hero .grid{padding-block:14px}}
