@@ -65,7 +65,7 @@ export default function SurnaturelPage() {
                 <div><small>Direct chaque soir</small><strong>19h30 GMT</strong></div>
               </div>
               <div className={styles.actions}><a href="#inscription" className={styles.button}>Participer gratuitement <span aria-hidden="true">↗</span></a><a href="#programme" className={styles.secondary}>Découvrir les 3 jours</a></div>
-              <p className={styles.note}>100 % en ligne · Heure d’Abidjan · Participation gratuite</p><p className={styles.countLabel}>Début du jeûne · 28 décembre à 06h GMT</p><Countdown/>
+              <p className={styles.note}>100 % en ligne · Heure d’Abidjan · Participation gratuite</p>
             </div>
             <figure className={styles.portalVisual}>
               <svg viewBox="0 0 500 530" className={styles.portalScene} aria-hidden="true" focusable="false">
@@ -89,12 +89,27 @@ export default function SurnaturelPage() {
                 {[{x:78,y:180},{x:116,y:84},{x:378,y:144},{x:418,y:263},{x:156,y:252},{x:342,y:87},{x:62,y:332},{x:432,y:370},{x:195,y:148},{x:304,y:182},{x:137,y:426},{x:365,y:443}].map((p,i)=><circle key={i} cx={p.x} cy={p.y} r={i%3===0?2:1.1} fill={i%2===0?'#f4d28d':'#9de6e0'} className={styles.portalParticle} style={{animationDelay:(i*.37)+'s'}}/>)}
                 <text x="250" y="70" textAnchor="middle" fill="#f4d28d" opacity=".85" fontSize="16" letterSpacing="10" fontFamily="var(--font-dm), sans-serif">2027</text>
               </svg>
-              <figcaption className={styles.portalCaption}>Le seuil d’une nouvelle saison</figcaption>
             </figure>
           </div>
-          <div className={styles.strip}><span>01 · CONSÉCRATION</span><span>02 · COMBAT SPIRITUEL</span><span>03 · NOUVELLE SAISON</span></div>
         </div>
       </header>
+      <section id="compte-a-rebours" className={styles.countSection} aria-labelledby="countdown-heading">
+        <div className={styles.wrap}>
+          <div className={styles.countIntro}>
+            <div>
+              <p className={styles.kicker}><span className={styles.dot} aria-hidden="true"/>Le rendez-vous approche</p>
+              <h2 id="countdown-heading">Le seuil d’une nouvelle saison.</h2>
+              <p className={styles.copy}>Début du jeûne · 28 décembre 2026 à 06h GMT</p>
+            </div>
+            <Countdown/>
+          </div>
+          <div className={styles.strip}>
+            <span><b>01</b> · CONSÉCRATION</span>
+            <span><b>02</b> · COMBAT SPIRITUEL</span>
+            <span><b>03</b> · NOUVELLE SAISON</span>
+          </div>
+        </div>
+      </section>
       <section className={styles.wrap+' '+styles.section}>
         <div className={styles.narrative+' '+styles.reveal}>
           <p className={styles.kicker}>Avant de franchir 2027</p>
