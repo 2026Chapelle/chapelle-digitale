@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import styles from './surnaturel.module.css'
-import { Countdown, Commitments } from './CampaignInteractions'
+import { Countdown, Commitments, ScrollMotion } from './CampaignInteractions'
 
 export const metadata: Metadata = {
   title: 'Les 3 Jours du Surnaturel',
@@ -44,7 +44,8 @@ export default function SurnaturelPage() {
   const hasGuide = existsSync(join(process.cwd(), 'public', guide.slice(1)))
   const hasVideo = existsSync(join(process.cwd(), 'public', video.slice(1)))
   return (
-    <main id="main-content" tabIndex={-1} className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page} data-surnaturel-motion="r2.1">
+      <ScrollMotion/>
       <header className={styles.hero}>
         <div className={styles.aurora} aria-hidden="true" />
         <div className={styles.wrap}>
@@ -66,9 +67,29 @@ export default function SurnaturelPage() {
               <div className={styles.actions}><a href="#inscription" className={styles.button}>Participer gratuitement <span aria-hidden="true">↗</span></a><a href="#programme" className={styles.secondary}>Découvrir les 3 jours</a></div>
               <p className={styles.note}>100 % en ligne · Heure d’Abidjan · Participation gratuite</p><p className={styles.countLabel}>Début du jeûne · 28 décembre à 06h GMT</p><Countdown/>
             </div>
-            <figure className={styles.visual}>
-              <div className={styles.portraitFrame}><div className={styles.rings} aria-hidden="true"/><Portrait src={portrait} priority /></div>
-              <figcaption className={styles.glass + ' ' + styles.speakerCard}><p>Votre conférencier</p><h2>Révérend Doxa Salomon</h2><small>Pasteur fondateur · La Chapelle</small></figcaption>
+            <figure className={styles.portalVisual}>
+              <svg viewBox="0 0 500 530" className={styles.portalScene} aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="surnHalo"><stop stopColor="#fff1c2" stopOpacity=".8"/><stop offset=".35" stopColor="#e2ad64" stopOpacity=".32"/><stop offset="1" stopColor="#bc8e49" stopOpacity="0"/></radialGradient>
+                  <radialGradient id="surnBlue"><stop stopColor="#9de6e0" stopOpacity=".32"/><stop offset="1" stopColor="#9de6e0" stopOpacity="0"/></radialGradient>
+                  <linearGradient id="surnGate" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff8db"/><stop offset=".42" stopColor="#f4d28d"/><stop offset="1" stopColor="#b78b46"/></linearGradient>
+                  <linearGradient id="surnEdge"><stop stopColor="#9de6e0" stopOpacity=".12"/><stop offset=".48" stopColor="#f4d28d" stopOpacity=".95"/><stop offset="1" stopColor="#9de6e0" stopOpacity=".16"/></linearGradient>
+                  <linearGradient id="surnFloor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f4d28d" stopOpacity=".62"/><stop offset="1" stopColor="#f4d28d" stopOpacity="0"/></linearGradient>
+                </defs>
+                <ellipse cx="250" cy="250" rx="245" ry="250" fill="url(#surnHalo)" className={styles.portalHalo}/>
+                <ellipse cx="250" cy="446" rx="248" ry="90" fill="url(#surnBlue)" opacity=".65"/>
+                <path d="M213 398 L88 35 H410 L287 398 Z" fill="url(#surnHalo)" className={styles.portalRay}/>
+                <path d="M212 399 L27 525 H473 L288 399 Z" fill="url(#surnFloor)" className={styles.portalFloor}/>
+                {[0,1,2,3,4,5].map(i => {
+                  const left=52+i*26, right=448-i*26, top=112+i*28, rx=(right-left)/2, ry=rx*.84
+                  return <path key={i} pathLength={1} d={`M${left} 400 V${top+ry} A${rx} ${ry} 0 0 1 ${right} ${top+ry} V400`} fill="none" stroke="url(#surnEdge)" strokeWidth={i===5?2.2:1.1} className={styles.portalArch} style={{animationDelay:(i*.16)+'s'}}/>
+                })}
+                <path d="M212 400 V302 A38 48 0 0 1 288 302 V400 Z" fill="url(#surnGate)" stroke="#fff1c2" strokeWidth="1.5"/>
+                {[0,1,2,3,4,5].map(i=><path key={i} d={`M${208-i*27} ${405+i*19} H${292+i*27}`} stroke="#f4d28d" strokeOpacity={.36-i*.04} strokeWidth="1"/>)}
+                {[{x:78,y:180},{x:116,y:84},{x:378,y:144},{x:418,y:263},{x:156,y:252},{x:342,y:87},{x:62,y:332},{x:432,y:370},{x:195,y:148},{x:304,y:182},{x:137,y:426},{x:365,y:443}].map((p,i)=><circle key={i} cx={p.x} cy={p.y} r={i%3===0?2:1.1} fill={i%2===0?'#f4d28d':'#9de6e0'} className={styles.portalParticle} style={{animationDelay:(i*.37)+'s'}}/>)}
+                <text x="250" y="70" textAnchor="middle" fill="#f4d28d" opacity=".85" fontSize="16" letterSpacing="10" fontFamily="var(--font-dm), sans-serif">2027</text>
+              </svg>
+              <figcaption className={styles.portalCaption}>Le seuil d’une nouvelle saison</figcaption>
             </figure>
           </div>
           <div className={styles.strip}><span>01 · CONSÉCRATION</span><span>02 · COMBAT SPIRITUEL</span><span>03 · NOUVELLE SAISON</span></div>
