@@ -44,3 +44,76 @@ export function Commitments() {
     <button type="button" className={styles.reset} onClick={() => setSelected(commitments.map(() => false))} disabled={count === 0}>Réinitialiser mes choix</button>
   </div>
 }
+
+
+// Progressive enhancement: content is readable even without JavaScript.
+export function ScrollMotion() {
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('[data-surnaturel-motion]')
+    if (!root || !('IntersectionObserver' in window)) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let observer: IntersectionObserver | undefined
+    let targets: HTMLElement[] = []
+    const clear = () => {
+      observer?.disconnect()
+      targets.forEach(el => {
+        delete el.dataset.motionPlay
+        delete el.dataset.motionKind
+        delete el.dataset.motionSection
+        el.style.removeProperty('--motion-delay')
+      })
+      targets = []
+    }
+    const setup = () => {
+      clear()
+      if (reduced.matches) return
+      const assign = (selector: string, kind: string) => {
+        root.querySelectorAll<HTMLElement>(selector).forEach((el, i) => {
+          if (targets.includes(el)) return
+          el.dataset.motionKind = kind
+          if (kind === 'line' || kind === 'card') el.style.setProperty('--motion-delay', (Math.min(i % 4, 3) * 85) + 'ms')
+          targets.push(el)
+        })
+      }
+      assign('section', 'section')
+      assign('section h2', 'title')
+      assign('.' + styles.repeated + ' li', 'line')
+      assign('.' + styles.emphasis, 'title')
+      assign('.' + styles.day, 'card')
+      assign('.' + styles.quote, 'right')
+      assign('.' + styles.checklist, 'right')
+      assign('.' + styles.commitments, 'right')
+      assign('.' + styles.inviteCard, 'left')
+      assign('.' + styles.prepare, 'card')
+      assign('.' + styles.regForm, 'right')
+      assign('section details', 'line')
+      // Animate each element on entry, not its entire (often very tall) parent.
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          const el = entry.target as HTMLElement
+          if (el.dataset.motionKind === 'section') el.dataset.motionSection = 'entered'
+          else if (!el.contains(document.activeElement)) el.dataset.motionPlay = 'true'
+          observer?.unobserve(el)
+        }
+      }, { rootMargin: '0px 0px -9% 0px', threshold: 0.03 })
+      targets.forEach(el => observer?.observe(el))
+    }
+    const onFocus = (event: FocusEvent) => {
+      const el = event.target
+      if (el instanceof HTMLElement) {
+        const animating = el.closest<HTMLElement>('[data-motion-play]')
+        if (animating) delete animating.dataset.motionPlay
+      }
+    }
+    setup()
+    reduced.addEventListener('change', setup)
+    root.addEventListener('focusin', onFocus)
+    return () => {
+      clear()
+      reduced.removeEventListener('change', setup)
+      root.removeEventListener('focusin', onFocus)
+    }
+  }, [])
+  return null
+}
