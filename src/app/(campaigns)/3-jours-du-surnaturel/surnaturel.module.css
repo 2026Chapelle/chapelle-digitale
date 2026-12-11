@@ -164,3 +164,39 @@
 @media(max-width:850px){.split{grid-template-columns:1fr}.headline{font-size:clamp(48px,10vw,84px)}.program .day{grid-template-columns:65px minmax(0,1fr)}}
 @media(max-width:480px){.headline{font-size:clamp(35px,10.5vw,51px)}.program .day{grid-template-columns:1fr;gap:10px}.program .dayNumber{font-size:49px}.repeated{font-size:24px}.regForm{padding:18px}}
 @media(prefers-reduced-motion:reduce){.page .progressTrack span{transition:none}}
+
+
+/* R2.1 — Scroll cinema. No dependence on CSS scroll timelines. */
+.page .reveal{animation:none}
+.page section{position:relative}
+.page section[data-motion-section="entered"]:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;pointer-events:none;transform-origin:left;background:linear-gradient(90deg,transparent,#e7bc77 48%,#9de6e0 72%,transparent);animation:sectionSweep 1.15s cubic-bezier(.2,.75,.2,1) both}
+.page [data-motion-play="true"]{animation-delay:var(--motion-delay,0ms);animation-fill-mode:backwards;animation-timing-function:cubic-bezier(.18,.75,.23,1)}
+.page [data-motion-kind="title"][data-motion-play="true"]{animation-name:titleRise;animation-duration:1.05s}
+.page [data-motion-kind="line"][data-motion-play="true"]{animation-name:lineRise;animation-duration:.82s}
+.page [data-motion-kind="card"][data-motion-play="true"]{animation-name:cardRise;animation-duration:1.05s}
+.page [data-motion-kind="right"][data-motion-play="true"]{animation-name:fromRight;animation-duration:1.05s}
+.page [data-motion-kind="left"][data-motion-play="true"]{animation-name:fromLeft;animation-duration:1.05s}
+@keyframes titleRise{from{opacity:.05;transform:translateY(52px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes lineRise{from{opacity:.12;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes cardRise{from{opacity:.1;transform:translateY(42px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fromRight{from{opacity:.08;transform:translateX(48px) scale(.98)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes fromLeft{from{opacity:.08;transform:translateX(-48px) scale(.98)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes sectionSweep{from{opacity:.2;transform:scaleX(.02)}55%{opacity:.9}to{opacity:.35;transform:scaleX(1)}}
+
+/* A portrait-free symbolic hero: architectural light and the threshold of 2027. */
+.portalVisual{position:relative;min-width:0;margin:0;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:center;animation:arrive 1.15s ease-out both}
+.portalScene{width:100%;max-width:570px;display:block;margin:auto;overflow:visible}
+.portalHalo{transform-box:fill-box;transform-origin:center;animation:portalBreath 6.5s ease-in-out infinite}
+.portalRay{transform-box:fill-box;transform-origin:50% 100%;animation:portalRay 8s ease-in-out infinite alternate}
+.portalArch{animation:portalTrace 3.2s cubic-bezier(.18,.75,.23,1) both;stroke-dasharray:1;stroke-dashoffset:0}
+.portalParticle{animation:portalSpark 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.portalFloor{animation:portalBreath 7s ease-in-out infinite}
+.portalCaption{margin:-12px auto 0;max-width:90%;padding:12px 22px;text-align:center;background:rgba(12,15,23,.68);border:1px solid rgba(244,210,141,.28);border-radius:14px;backdrop-filter:blur(12px);color:#f4d28d;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+@keyframes portalBreath{0%,100%{opacity:.7;transform:scale(.98)}50%{opacity:1;transform:scale(1.035)}}
+@keyframes portalRay{from{opacity:.4;transform:scaleX(.86)}to{opacity:.85;transform:scaleX(1.15)}}
+@keyframes portalTrace{from{opacity:0;stroke-dashoffset:1}to{opacity:1;stroke-dashoffset:0}}
+@keyframes portalSpark{0%,100%{opacity:.2;transform:translateY(6px)}50%{opacity:.85;transform:translateY(-10px)}}
+@media(max-width:850px){.portalVisual{width:min(100%,420px);margin:auto}.portalScene{max-height:360px}.portalCaption{margin:0 auto}.page [data-motion-kind="right"][data-motion-play="true"],.page [data-motion-kind="left"][data-motion-play="true"]{animation-name:cardRise}}
+@media(max-width:480px){.portalScene{max-height:290px}.portalCaption{font-size:10px;padding:9px 14px}.page [data-motion-kind="title"][data-motion-play="true"]{animation-duration:.85s}}
+@media(prefers-reduced-motion:reduce){.page [data-motion-play="true"],.page section[data-motion-section="entered"]:before,.page .portalVisual,.page .portalVisual *{animation:none!important;filter:none!important;transform:none!important;opacity:1!important}}
+@media print{.page [data-motion-play="true"],.page .portalVisual,.page .portalVisual *{animation:none!important;filter:none!important;transform:none!important;opacity:1!important}}
