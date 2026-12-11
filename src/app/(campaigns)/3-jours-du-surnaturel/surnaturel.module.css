@@ -200,3 +200,78 @@
 @media(max-width:480px){.portalScene{max-height:290px}.portalCaption{font-size:10px;padding:9px 14px}.page [data-motion-kind="title"][data-motion-play="true"]{animation-duration:.85s}}
 @media(prefers-reduced-motion:reduce){.page [data-motion-play="true"],.page section[data-motion-section="entered"]:before,.page .portalVisual,.page .portalVisual *{animation:none!important;filter:none!important;transform:none!important;opacity:1!important}}
 @media print{.page [data-motion-play="true"],.page .portalVisual,.page .portalVisual *{animation:none!important;filter:none!important;transform:none!important;opacity:1!important}}
+
+
+/* R2.2 — first-screen fit. Natural overflow is allowed for zoom/accessibility. */
+.hero{min-height:100vh;min-height:100svh;display:flex}
+.hero>.wrap{display:flex;flex-direction:column;min-width:0}
+.hero .nav{flex:none;padding-block:clamp(9px,1.8vh,18px)}
+.hero .mark{width:34px;height:34px;font-size:20px}
+.hero .grid{flex:1;min-width:0;grid-template-columns:minmax(0,1.17fr) minmax(0,.83fr);gap:clamp(20px,3.5vw,64px);padding-block:clamp(14px,3vh,38px);align-items:center}
+.hero .enter{min-width:0}
+.hero .headline{font-size:clamp(34px,min(5.5vw,8.5vh),82px);line-height:.95!important;margin-top:clamp(9px,1.7vh,20px)!important}
+.hero .lead{font-size:clamp(22px,min(2.8vw,4.3vh),39px);line-height:1.14;margin-top:clamp(9px,1.7vh,20px)!important}
+.hero .description{font-size:clamp(13px,1.15vw,16px);line-height:1.4;margin-top:clamp(7px,1.2vh,13px)!important}
+.hero .speakerLine{font-size:13px;line-height:1.35;margin-top:clamp(7px,1.2vh,13px)!important}
+.hero .speakerLine strong{font-size:clamp(15px,1.4vw,19px)}
+.hero .times{margin-top:clamp(9px,1.8vh,19px);padding:clamp(8px,1.3vh,14px) 17px;gap:10px;border-radius:16px}
+.hero .times small{font-size:10px;line-height:1.4}
+.hero .times strong{font-size:clamp(19px,min(2.2vw,3.5vh),27px);line-height:1.25;display:block;margin-top:2px}
+.hero .actions{margin-top:clamp(10px,1.9vh,20px);gap:12px}
+.hero .button{min-height:44px;padding:10px 19px;font-size:13px}
+.hero .secondary{font-size:12px}
+.hero .note{margin-top:7px!important;font-size:11px;line-height:1.35}
+.hero .countLabel{margin-top:clamp(8px,1.5vh,15px)!important;font-size:10px;line-height:1.3}
+.hero .countdown{margin-top:6px;gap:6px;max-width:400px}
+.hero .countdown>div{padding:6px 3px;line-height:1.2}
+.hero .countdown strong{font-size:clamp(18px,3vh,24px)}
+.hero .countdown small{font-size:10px}
+.hero .portalVisual{align-self:center;width:100%;max-width:100%;min-width:0;margin:0}
+.hero .portalScene{width:100%;height:auto;max-height:min(54vh,500px);max-width:520px;margin:0 auto;overflow:visible}
+.hero .portalCaption{margin:0 auto;padding:8px 12px;font-size:10px;letter-spacing:.1em}
+.hero .strip{flex:none;gap:10px;padding:10px 0;font-size:10px;line-height:1.3}
+
+@media(min-width:851px) and (max-height:720px){
+  .hero .grid{padding-block:12px;gap:22px}
+  .hero .nav{padding-block:8px}
+  .hero .headline{font-size:clamp(32px,min(5.2vw,7.6vh),64px);margin-top:9px!important}
+  .hero .lead{font-size:clamp(21px,3.8vh,31px);margin-top:9px!important}
+  .hero .description,.hero .speakerLine{margin-top:7px!important}
+  .hero .times{margin-top:10px;padding:7px 14px}
+  .hero .actions{margin-top:10px}
+  .hero .countLabel{margin-top:8px!important}
+  .hero .strip{padding:8px 0}
+  .hero .portalScene{max-height:56vh}
+}
+
+@media(max-width:850px){
+  .hero .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:center;isolation:isolate;padding-block:24px}
+  .hero .enter{position:relative;z-index:1}
+  .hero .portalVisual{position:absolute;right:-7%;top:8%;width:min(58%,360px);opacity:.26;z-index:-1;pointer-events:none}
+  .hero .portalScene{max-height:45vh}
+  .hero .portalCaption{display:none}
+  .hero .headline{font-size:clamp(35px,min(8.6vw,8.2vh),68px)}
+  .hero .lead{font-size:clamp(24px,4.2vh,36px)}
+  .hero .description{max-width:470px}
+  .hero .actions .button{width:auto;max-width:100%}
+  .hero .strip{justify-content:center;flex-wrap:wrap}
+}
+@media(max-width:480px){
+  .hero .grid{padding-block:14px}
+  .hero .headline{font-size:clamp(30px,min(10.2vw,7.8vh),48px)}
+  .hero .lead{font-size:clamp(22px,3.8vh,30px)}
+  .hero .portalVisual{right:-9%;top:12%;width:64%}
+  .hero .actions{gap:8px}
+  .hero .actions .button{width:100%}
+  .hero .strip{font-size:9px;gap:6px}
+}
+@media(max-width:480px) and (max-height:690px){
+  .hero .grid{padding-block:9px}
+  .hero .nav{padding-block:7px}
+  .hero .lead{margin-top:7px!important}
+  .hero .headline{margin-top:7px!important}
+  .hero .description,.hero .speakerLine{margin-top:5px!important}
+  .hero .times{margin-top:8px}
+  .hero .actions{margin-top:8px}
+  .hero .strip{padding:7px 0}
+}
