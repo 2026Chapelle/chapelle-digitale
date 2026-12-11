@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import styles from './surnaturel.module.css'
+import { Countdown, Commitments } from './CampaignInteractions'
 
 export const metadata: Metadata = {
   title: 'Les 3 Jours du Surnaturel',
@@ -38,6 +39,10 @@ function Portrait({ src, priority = false }: { src?: string; priority?: boolean 
 
 export default function SurnaturelPage() {
   const portrait = portraits.find(src => existsSync(join(process.cwd(), 'public', src.slice(1))))
+  const guide = '/images/surnaturel/guide-consecration.pdf'
+  const video = '/images/surnaturel/invitation.mp4'
+  const hasGuide = existsSync(join(process.cwd(), 'public', guide.slice(1)))
+  const hasVideo = existsSync(join(process.cwd(), 'public', video.slice(1)))
   return (
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <header className={styles.hero}>
@@ -59,7 +64,7 @@ export default function SurnaturelPage() {
                 <div><small>Direct chaque soir</small><strong>19h30 GMT</strong></div>
               </div>
               <div className={styles.actions}><a href="#inscription" className={styles.button}>Participer gratuitement <span aria-hidden="true">↗</span></a><a href="#programme" className={styles.secondary}>Découvrir les 3 jours</a></div>
-              <p className={styles.note}>100 % en ligne · Heure d’Abidjan · Participation gratuite</p>
+              <p className={styles.note}>100 % en ligne · Heure d’Abidjan · Participation gratuite</p><p className={styles.countLabel}>Début du jeûne · 28 décembre à 06h GMT</p><Countdown/>
             </div>
             <figure className={styles.visual}>
               <div className={styles.portraitFrame}><div className={styles.rings} aria-hidden="true"/><Portrait src={portrait} priority /></div>
@@ -69,22 +74,45 @@ export default function SurnaturelPage() {
           <div className={styles.strip}><span>01 · CONSÉCRATION</span><span>02 · COMBAT SPIRITUEL</span><span>03 · NOUVELLE SAISON</span></div>
         </div>
       </header>
-      <section className={styles.wrap + ' ' + styles.section}>
-        <div className={styles.intro + ' ' + styles.reveal}>
-          <p className={styles.kicker}>Une invitation à la consécration</p>
-          <h2>Tu vas changer d’année. Mais qu’en est-il de ta vie spirituelle ?</h2>
-          <p className={styles.copy}>Une nouvelle année ne suffit pas toujours à ouvrir une nouvelle saison. Prends le temps de t’arrêter, d’examiner ta marche avec Dieu et de rechercher sa présence.</p>
-          <blockquote className={styles.glass + ' ' + styles.quote}>« Sanctifiez-vous, car demain l’Éternel fera des prodiges au milieu de vous. »<cite>Josué 3:5</cite></blockquote>
-          <h3>Qu’as-tu besoin de laisser derrière toi ?</h3>
-          <p className={styles.copy}>Les poids du passé, les peurs, les habitudes qui t’éloignent de Dieu ? Consacre-lui trois jours avant de franchir 2027.</p>
+      <section className={styles.wrap+' '+styles.section}>
+        <div className={styles.narrative+' '+styles.reveal}>
+          <p className={styles.kicker}>Avant de franchir 2027</p>
+          <h2>Dans quelques jours, 2026 sera derrière toi.</h2>
+          <p className={styles.copy}>Tu as connu des victoires, des combats, des moments de joie et peut-être des saisons d’attente. Mais qu’en est-il de ce que tu portes encore ?</p>
+          <ul className={styles.repeated}>
+            <li>Les <strong>combats</strong> qui se répètent.</li>
+            <li>Les <strong>décisions</strong> toujours reportées.</li>
+            <li>Les <strong>blessures</strong> que tu n’as pas déposées.</li>
+            <li>Les <strong>engagements</strong> spirituels que tu veux renouveler.</li>
+          </ul>
+          <p className={styles.emphasis}>Changer d’année ne suffit pas toujours à changer de saison.</p>
+          <p className={styles.copy}>Avant de demander à Dieu de transformer les circonstances, prends le temps de lui ouvrir ton cœur.</p>
+        </div>
+      </section>
+      <section className={styles.paper+' '+styles.section}>
+        <div className={styles.wrap+' '+styles.split+' '+styles.reveal}>
+          <div><p className={styles.kicker}>La révélation biblique</p><h2>La consécration précède le surnaturel.</h2><p className={styles.copy}>Avant la traversée du Jourdain, Josué demande au peuple de se sanctifier. Le franchissement s’accompagne d’une préparation spirituelle.</p><p className={styles.copy}>Ces trois jours sont une invitation à chercher Dieu, à lui confier tes projets et à renouveler ton engagement à sa suite.</p></div>
+          <blockquote className={styles.glass+' '+styles.quote}>« Sanctifiez-vous, car demain l’Éternel fera des prodiges au milieu de vous. »<cite>Josué 3:5</cite></blockquote>
+        </div>
+      </section>
+      <section className={styles.bilan+' '+styles.section}>
+        <div className={styles.wrap+' '+styles.split+' '+styles.reveal}>
+          <div><p className={styles.kicker}>Ton bilan spirituel</p><h2>Avant d’entrer en 2027, fais le bilan de 2026.</h2><p className={styles.copy}>Prends un instant pour considérer ta marche avec Dieu, sans te comparer aux autres.</p><p className={styles.emphasis}>Qu’as-tu besoin de laisser derrière toi ?</p></div>
+          <div className={styles.glass+' '+styles.checklist}><p><strong>01 · Ce qui a grandi.</strong><br/>Pour quoi puis-je rendre grâce à Dieu ?</p><p><strong>02 · Ce qui a besoin de changer.</strong><br/>Quelles habitudes dois-je revoir ?</p><p><strong>03 · Ce que je veux consacrer.</strong><br/>Quels projets et engagements vais-je confier à Dieu ?</p><p className={styles.note}>Garde tes réponses dans ton carnet personnel.</p></div>
         </div>
       </section>
       <section id="programme" className={styles.section + ' ' + styles.program}>
         <div className={styles.wrap}>
-          <div className={styles.reveal}><p className={styles.kicker}>Le programme · 28 – 30 décembre</p><h2>Trois jours.<br/>Trois orientations spirituelles.</h2></div>
+          <div className={styles.reveal}><p className={styles.kicker}>Le programme · 28 – 30 décembre</p><h2>Trois jours.<br/>Trois étapes spirituelles.</h2><p className={styles.copy}>Fermer. Renverser. Entrer. Un parcours de prière et de consécration.</p></div>
           <div className={styles.cards}>
-            {days.map(d => <article key={d.day} className={styles.glass+' '+styles.day+' '+styles.reveal}><span className={styles.dayNumber}>{d.day}</span><p className={styles.date}>{d.date} · 19h30 GMT</p><h3>{d.title}</h3><p className={styles.theme}>{d.theme}</p><p className={styles.dayCopy}>{d.description}</p><p className={styles.scripture}>{d.scripture}</p></article>)}
+            {days.map(d => <article key={d.day} className={styles.glass+' '+styles.day+' '+styles.reveal}><span className={styles.dayNumber}>{d.day}</span><div><p className={styles.date}>{d.date} · 19h30 GMT</p><h3>{d.title}</h3><p className={styles.theme}>{d.theme}</p><p className={styles.dayCopy}>{d.description}</p><p className={styles.scripture}>{d.scripture}</p></div></article>)}
           </div>
+        </div>
+      </section>
+      <section className={styles.paper+' '+styles.section}>
+        <div className={styles.wrap+' '+styles.split+' '+styles.reveal}>
+          <div><p className={styles.kicker}>Ta décision</p><h2>Ne viens pas seulement écouter. Prends un engagement.</h2><p className={styles.copy}>Tu peux dès maintenant choisir les dispositions avec lesquelles tu souhaites vivre ces trois jours. Ce bilan est libre et personnel, il n’est pas une condition de participation.</p><a href="#inscription" className={styles.button} style={{marginTop:24}}>Je réserve ce temps avec Dieu ↗</a></div>
+          <Commitments/>
         </div>
       </section>
       <section className={styles.wrap+' '+styles.section}>
@@ -95,16 +123,26 @@ export default function SurnaturelPage() {
           </article>
           <div className={styles.reveal}>
             <p className={styles.kicker}>Invitation pastorale</p><h2>Je t’invite personnellement.</h2><p className={styles.copy}>Où que tu sois dans le monde, prends ce rendez-vous avec Dieu. Avant de franchir les portes de 2027, renouvelons ensemble notre consécration.</p>
-            <div className={styles.glass+' '+styles.prepare} style={{marginTop: 28}}><h3>Comment vivre ces trois jours ?</h3><ul><li>Prépare ta Bible et un carnet de prière.</li><li>Réserve un moment quotidien de méditation et de prière.</li><li>Retrouve-nous en ligne à 19h30 GMT chaque soir.</li></ul><p className={styles.note}>Adapte le jeûne à ton état de santé, reste hydraté et ne modifie pas un traitement médical sans avis professionnel. Tu peux participer aux rencontres sans jeûner.</p></div>
+            <div className={styles.mediaBox}>{hasVideo ? <video controls preload="none" playsInline src={video} aria-label="Invitation pastorale du Révérend Doxa Salomon"/> : <p>Invitation vidéo du Révérend Doxa Salomon — à venir.</p>}</div>
+            <div className={styles.glass+' '+styles.prepare} style={{marginTop: 28}}><h3>Comment vivre ces trois jours ?</h3><ul><li>Prépare ta Bible et un carnet de prière.</li><li>Réserve un moment quotidien de méditation et de prière.</li><li>Retrouve-nous en ligne à 19h30 GMT chaque soir.</li></ul><p className={styles.note}>Adapte le jeûne à ton état de santé, reste hydraté et ne modifie pas un traitement médical sans avis professionnel. Tu peux participer aux rencontres sans jeûner.</p>{hasGuide ? <a className={styles.guideLink} href={guide} download>Télécharger le guide gratuit de consécration ↓</a> : <p className={styles.note}>Guide gratuit de consécration — à venir.</p>}</div>
           </div>
         </div>
       </section>
       <section id="inscription" className={styles.section+' '+styles.reg}>
-        <div className={styles.wrap}><div className={styles.glass+' '+styles.regBox+' '+styles.reveal}>
-          <p className={styles.kicker}>Participation gratuite</p><h2>Réserve ce temps avec Dieu.</h2>
-          <p className={styles.copy}>28, 29 et 30 décembre 2026 · 19h30 GMT</p>
-          <p className={styles.status}>Les inscriptions ne sont pas encore ouvertes. Cette page est une prévisualisation ; aucune donnée personnelle n’est collectée ici.</p>
-        </div></div>
+        <div className={styles.wrap+' '+styles.split}>
+          <div><p className={styles.kicker}>Participation gratuite · 100 % en ligne</p><h2 className={styles.regHeadline}>Trois jours.<br/>Une consécration.<br/>Une nouvelle saison.</h2><p className={styles.copy}>28, 29 et 30 décembre 2026 · 19h30 GMT. Où que tu sois, prends ce rendez-vous avec Dieu.</p></div>
+          <div className={styles.regForm}>
+            <h3>Je confirme ma participation.</h3>
+            <fieldset disabled aria-label="Aperçu du futur formulaire">
+              <label htmlFor="campaign-name">Nom et prénom</label><input id="campaign-name" placeholder="Ton nom complet"/>
+              <label htmlFor="campaign-phone">Numéro WhatsApp</label><input id="campaign-phone" type="tel" placeholder="+225 …"/>
+              <label htmlFor="campaign-country">Pays de résidence</label><input id="campaign-country" placeholder="Ton pays"/>
+              <label className={styles.consent}><input type="checkbox"/>J’accepte de recevoir les informations relatives au programme.</label>
+              <button type="button">Inscriptions bientôt ouvertes</button>
+            </fieldset>
+            <p className={styles.status}>Aperçu du formulaire. Aucune inscription ni donnée personnelle n’est collectée pour le moment.</p>
+          </div>
+        </div>
       </section>
       <section className={styles.wrap+' '+styles.section}><div className={styles.faq}>
         <p className={styles.kicker}>Questions fréquentes</p><h2>Tout ce que tu dois savoir.</h2>
