@@ -80,6 +80,7 @@ export function ScrollMotion() {
       assign('.' + styles.repeated + ' li', 'line')
       assign('.' + styles.emphasis, 'title')
       assign('.' + styles.day, 'card')
+      assign('.' + styles.heroQuickCard, 'card')
       assign('.' + styles.quote, 'right')
       assign('.' + styles.checklist, 'right')
       assign('.' + styles.commitments, 'right')

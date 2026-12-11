@@ -1,3 +1,5 @@
+import { RegistrationForm } from './RegistrationForm'
+import { campaignMode, campaignRegistrationEnabled } from '@/lib/surnaturel/campaign-release'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { existsSync } from 'node:fs'
@@ -56,14 +58,11 @@ export default function SurnaturelPage() {
           <div className={styles.grid}>
             <div className={styles.enter}>
               <p className={styles.kicker}><span className={styles.dot} aria-hidden="true"/>28 · 29 · 30 décembre 2026</p>
-              <h1 className={styles.headline}>Les 3 Jours du <span>Surnaturel</span></h1>
-              <p className={styles.lead}>Avant de franchir 2027,<br/>rencontre Dieu.</p>
+              <h1 className={styles.headline}><span className={styles.titleFirst}>Les 3 Jours du</span>{" "}<span className={styles.titleGold}>Surnaturel</span></h1>
+              <p className={styles.lead}>Avant de franchir 2027, rencontre Dieu.</p>
               <p className={styles.description}>Trois jours de jeûne, de consécration, de prière et de visitation divine.</p>
-              <p className={styles.speakerLine}>Avec le <strong>Révérend Doxa Salomon</strong></p>
-              <div className={styles.glass + ' ' + styles.times}>
-                <div><small>Jeûne quotidien</small><strong>06h – 18h</strong></div>
-                <div><small>Direct chaque soir</small><strong>19h30 GMT</strong></div>
-              </div>
+
+
               <div className={styles.actions}><a href="#inscription" className={styles.button}>Participer gratuitement <span aria-hidden="true">↗</span></a><a href="#programme" className={styles.secondary}>Découvrir les 3 jours</a></div>
               <p className={styles.note}>100 % en ligne · Heure d’Abidjan · Participation gratuite</p>
             </div>
@@ -93,13 +92,18 @@ export default function SurnaturelPage() {
           </div>
         </div>
       </header>
-      <section id="compte-a-rebours" className={styles.countSection} aria-labelledby="countdown-heading">
+
+<section id="compte-a-rebours" className={styles.countSection} aria-labelledby="countdown-heading">
         <div className={styles.wrap}>
           <div className={styles.countIntro}>
             <div>
               <p className={styles.kicker}><span className={styles.dot} aria-hidden="true"/>Le rendez-vous approche</p>
               <h2 id="countdown-heading">Le seuil d’une nouvelle saison.</h2>
               <p className={styles.copy}>Début du jeûne · 28 décembre 2026 à 06h GMT</p>
+              <div id="horaires-surnaturel-inline" className={styles.countSchedule} aria-label="Horaires quotidiens, heure d’Abidjan">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>Jeûne quotidien <strong>06h – 18h</strong></span></span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Direct chaque soir <strong>19h30 GMT</strong></span></span>
+              </div>
             </div>
             <Countdown/>
           </div>
@@ -167,17 +171,7 @@ export default function SurnaturelPage() {
       <section id="inscription" className={styles.section+' '+styles.reg}>
         <div className={styles.wrap+' '+styles.split}>
           <div><p className={styles.kicker}>Participation gratuite · 100 % en ligne</p><h2 className={styles.regHeadline}>Trois jours.<br/>Une consécration.<br/>Une nouvelle saison.</h2><p className={styles.copy}>28, 29 et 30 décembre 2026 · 19h30 GMT. Où que tu sois, prends ce rendez-vous avec Dieu.</p></div>
-          <div className={styles.regForm}>
-            <h3>Je confirme ma participation.</h3>
-            <fieldset disabled aria-label="Aperçu du futur formulaire">
-              <label htmlFor="campaign-name">Nom et prénom</label><input id="campaign-name" placeholder="Ton nom complet"/>
-              <label htmlFor="campaign-phone">Numéro WhatsApp</label><input id="campaign-phone" type="tel" placeholder="+225 …"/>
-              <label htmlFor="campaign-country">Pays de résidence</label><input id="campaign-country" placeholder="Ton pays"/>
-              <label className={styles.consent}><input type="checkbox"/>J’accepte de recevoir les informations relatives au programme.</label>
-              <button type="button">Inscriptions bientôt ouvertes</button>
-            </fieldset>
-            <p className={styles.status}>Aperçu du formulaire. Aucune inscription ni donnée personnelle n’est collectée pour le moment.</p>
-          </div>
+          <RegistrationForm enabled={campaignRegistrationEnabled(process.env)} localRecipe={campaignMode(process.env) === 'local'}/>
         </div>
       </section>
       <section className={styles.wrap+' '+styles.section}><div className={styles.faq}>

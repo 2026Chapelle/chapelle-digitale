@@ -56,6 +56,7 @@ export const NAV_SECTIONS: AdminNavSection[] = [
       { label: 'Commandement Global', href: '/admin/global-command', icon: Globe2, color: '#F5E6A7', sensitive: true, scopeHint: 'global' },
       { label: 'Gouvernement pastoral', href: '/admin/gouvernement', icon: Crown, color: '#F5E6A7', scopeHint: 'national' },
       { label: 'Intelligence & Acquisition', href: '/admin/intelligence', icon: BarChart3, color: '#F5E6A7', sensitive: true, scopeHint: 'global' },
+      { label: 'Campaign Control Center', href: '/admin/campagnes', icon: Megaphone, color: '#F5E6A7', sensitive: true, scopeHint: 'global' },
       { label: 'Gouvernance', href: '/admin/gouvernance', icon: Sparkles, color: '#D4AF37' },
       { label: 'Activités (traçabilité)', href: '/admin/activites', icon: Activity, color: '#D4AF37', sensitive: true },
     ],

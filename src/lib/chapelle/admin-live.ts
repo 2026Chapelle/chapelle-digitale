@@ -130,6 +130,7 @@ export async function liveDashboard(range: DateRange): Promise<DashboardStats | 
     const { data: recents } = await sb
       .from('form_submissions')
       .select('form_slug, payload, email, created_at')
+      .neq('form_slug', 'campaign:surnaturel-2026')
       .order('created_at', { ascending: false })
       .limit(5)
     if (recents?.length) {
@@ -155,6 +156,7 @@ export async function liveForms(): Promise<FormSubmission[] | null> {
     const { data } = await db()
       .from('form_submissions')
       .select('id, form_slug, payload, email, telephone, source, traite, created_at')
+      .neq('form_slug', 'campaign:surnaturel-2026')
       .order('created_at', { ascending: false })
       .limit(200)
     if (!data) return []

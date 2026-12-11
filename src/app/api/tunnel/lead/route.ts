@@ -132,6 +132,11 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  // SURNATUREL R7B: the dedicated registration endpoint owns this reserved slug.
+  if (typeof body?.source === 'string' && body.source.trim().toLowerCase() === 'campaign:surnaturel-2026') {
+    return NextResponse.json({ ok: false, delivered: false, code: 'reserved_campaign', message: 'Utilisez le formulaire de la campagne.' }, { status: 422 })
+  }
+
   const prenom = (body.prenom ?? '').trim()
   const email = (body.email ?? '').trim().toLowerCase()
   const stage = body.stage && TUNNEL_BY_KEY[body.stage] ? body.stage : 'contact'
