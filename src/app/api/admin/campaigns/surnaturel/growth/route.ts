@@ -32,12 +32,13 @@ export async function GET(req: NextRequest) {
     const safeCount = async (q: PromiseLike<{count: number | null; error: unknown}>) => {
       try { const r=await q; return !r.error && validCount(r.count) ? r.count : null } catch { return null }
     }
-    const [entrySessions, registrations, ctaClicks, activationClicks] = await Promise.all([
+    const [entrySessions, registrations, ctaClicks, activationClicks, homeClicks] = await Promise.all([
       safeCount(supabaseCmsRead.from('analytics_sessions').select('id',{count:'exact'}).limit(1).eq('landing_path',CAMPAIGN_PATH).gt('page_views',0)),
       safeCount(supabaseCmsRead.schema('chapelle').from('form_submissions').select('id',{count:'exact'}).limit(1).eq('form_slug',CAMPAIGN_SLUG)),
       safeCount(supabaseCmsRead.from('analytics_events').select('id',{count:'exact'}).limit(1).eq('path',CAMPAIGN_PATH).eq('type','click').eq('category','surnaturel_cta')),
       safeCount(supabaseCmsRead.from('analytics_events').select('id',{count:'exact'}).limit(1).eq('path',CAMPAIGN_PATH).eq('category','surnaturel_activation').in('type',['click','download'])),
+      safeCount(supabaseCmsRead.from('analytics_events').select('id',{count:'exact'}).limit(1).eq('path','/').eq('type','click').eq('category','surnaturel_home')),
     ])
-    return reply({ok:true,data:{total:total.count,channels,capturedAt:new Date().toISOString(),reader:'r8-get-no-store',conversion:{entrySessions,registrations,ctaClicks,activationClicks}}})
+    return reply({ok:true,data:{total:total.count,channels,capturedAt:new Date().toISOString(),reader:'r8-get-no-store',conversion:{entrySessions,registrations,ctaClicks,activationClicks,homeClicks}}})
   } catch {return reply({ok:false,message:'Analytics indisponible dans ce laboratoire.'},503)}
 }

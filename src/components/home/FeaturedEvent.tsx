@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, CalendarDays } from 'lucide-react'
 import { EventRegisterButton } from '@/components/conversion/EventRegisterButton'
 import type { FeaturedHomeEvent } from '@/lib/home/featured-event'
+import { SurnaturelFeaturedEvent } from './SurnaturelFeaturedEvent'
 
 const abidjan = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'Africa/Abidjan',
@@ -38,6 +39,8 @@ export function FeaturedEvent({ event }: { event: FeaturedHomeEvent | null }) {
   const end = Date.parse(event.ends_at ?? event.starts_at)
   if (!Number.isFinite(start) || !Number.isFinite(end)) return null
   if (now !== null && end <= now) return null
+
+  if (event.slug === 'surnaturel-2026') return <SurnaturelFeaturedEvent event={event} />
 
   const explicitHref = event.cta_href?.trim()
   const safeHref = explicitHref && (/^\/(?!\/)/.test(explicitHref) || /^https:\/\//i.test(explicitHref))

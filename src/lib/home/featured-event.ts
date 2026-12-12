@@ -1,5 +1,6 @@
 export interface FeaturedHomeEvent {
   id: string
+  slug?: string | null
   title: string
   description?: string | null
   starts_at: string | null
@@ -31,4 +32,11 @@ export function selectFeaturedHomeEvent(rows: FeaturedHomeEvent[] | null, now = 
     a.id.localeCompare(b.id),
   )
   return eligible[0] ?? null
+}
+
+/** Null clock is the SSR-safe initial state. Invalid or elapsed ranges fail closed. */
+export function surnaturelHomePhase(start: number, end: number, now: number | null): 'upcoming' | 'ongoing' | 'ended' {
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 'ended'
+  if (now === null || now < start) return 'upcoming'
+  return now >= end ? 'ended' : 'ongoing'
 }

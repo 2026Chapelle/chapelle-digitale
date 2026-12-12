@@ -28,7 +28,8 @@ export default function AdminEvenementsPage() {
         { name: 'cta_href', label: 'Lien du bouton', type: 'url', hideInTable: true },
         { name: 'platform', label: 'Plateforme', hideInTable: true },
         { name: 'status', label: 'Statut', type: 'select', options: STATUS, default: 'draft' },
-        { name: 'sort_order', label: 'Ordre', type: 'number', hideInTable: true, default: 0 },
+        { name: 'is_featured', label: 'Événement à la une sur l’accueil', type: 'boolean', default: false },
+        { name: 'sort_order', label: 'Ordre (plus petit = prioritaire)', type: 'number', hideInTable: true, default: 0 },
       ]}
     />
   )
