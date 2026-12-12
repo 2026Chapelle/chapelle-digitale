@@ -15,3 +15,15 @@
 @media(max-width:860px){.grid{grid-template-columns:1fr}.inner{width:min(640px,calc(100% - 32px))}.content h2{font-size:clamp(29px,6.5vw,43px)}}
 @media(max-width:440px){.facts{gap:9px}.actions>*{width:100%}.content h2{font-size:clamp(27px,8vw,35px)}}
 @media(prefers-reduced-motion:reduce){.posterFrame::after{animation:none;display:none}.primary,.secondary{transition:none;transform:none!important}}
+
+/* R47-R1: poster and countdown share the left column; align both columns. */
+.grid{align-items:stretch}
+.leftColumn{display:flex;flex-direction:column;justify-content:space-between;min-width:0;gap:clamp(12px,1.5vw,22px);font-family:var(--font-inter),Arial,sans-serif}
+.leftColumn .countArea{width:100%;border-top:0;padding-top:0}
+.leftColumn .countArea>p{text-align:center;margin:0 0 9px;font-size:clamp(11px,1.1vw,13px)}
+.leftColumn .countdown{width:100%;max-width:none;gap:clamp(5px,0.7vw,10px)}
+.leftColumn .countdown>div{padding:clamp(8px,1vw,13px) 2px}
+.leftColumn .ongoing{margin:0;text-align:center}
+.content{display:flex;flex-direction:column;justify-content:center}
+@media(min-width:861px){.content .actions{margin-top:auto;padding-top:12px}.content{justify-content:flex-start}.facts{margin-bottom:20px}}
+@media(max-width:860px){.leftColumn{gap:12px}.content .actions{margin-top:23px}.grid{gap:24px}}
