@@ -20,6 +20,13 @@ assert.equal(valid.status, 0, valid.stderr)
 assert.match(valid.stdout, /CITADELLE_PROD_ENV_GUARD=PASS/)
 assert.ok(!`${valid.stdout}${valid.stderr}`.includes(safeTestKey))
 
+const buildWithoutConfig = spawnSync(process.execPath, [script, '--production'], {
+  env: { ...process.env, NODE_ENV: '', NEXT_PUBLIC_SUPABASE_URL: '', NEXT_PUBLIC_SUPABASE_ANON_KEY: '' },
+  encoding: 'utf8',
+})
+assert.notEqual(buildWithoutConfig.status, 0, 'build must enforce production validation without NODE_ENV')
+assert.match(buildWithoutConfig.stderr, /CITADELLE_PROD_ENV_GUARD=FAIL/)
+
 for (const url of [
   'https://localhost/',
   'https://auth.localhost/',

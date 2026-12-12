@@ -103,7 +103,7 @@ function validateProductionEnvironment(env) {
   return problems
 }
 
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'production' || process.argv.includes('--production')) {
   const problems = validateProductionEnvironment(process.env)
   if (problems.length) {
     console.error('CITADELLE_PROD_ENV_GUARD=FAIL')

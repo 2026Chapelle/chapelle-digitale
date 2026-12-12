@@ -19,7 +19,7 @@ describe('Supabase browser boundary', () => {
     const browser = source('src/lib/supabase-browser.ts')
 
     expect(browser).not.toMatch(/import\s*\{[^}]*\bsupabase\b[^}]*\}\s*from\s*['"]@\/lib\/supabase['"]\s*;?/)
-    expect(browser.match(/createClientComponentClient\(/g) ?? []).toHaveLength(1)
+    expect(browser.match(/createBrowserClient\(/g) ?? []).toHaveLength(1)
     expect(browser).toMatch(/export function getMemberClient\(\)[\s\S]*?return\s+getBrowserClient\(\)/)
     expect(browser).not.toMatch(/\?\?\s*supabase\b/)
   })
@@ -31,7 +31,7 @@ describe('Supabase browser boundary', () => {
     const login = source('src/app/(auth)/login/page.tsx')
     const register = source('src/app/(auth)/register/page.tsx')
 
-    expect(browser).toMatch(/createClientComponentClient\(/)
+    expect(browser).toMatch(/createBrowserClient\(/)
     expect(shared).not.toMatch(/createClient\(/)
     expect(shared).not.toMatch(/\b(?:supabaseAdmin|supabaseCmsRead)\b/)
     expect(admin).toMatch(/^import ['"]server-only['"];?/)

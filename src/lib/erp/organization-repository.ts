@@ -27,12 +27,12 @@ const MEM_COLUMNS =
   'id, organization_id, user_id, membership_role, status, is_default, joined_at, created_at, updated_at'
 
 export function createOrganizationRepository(client?: ErpSessionClient): OrganizationRepository {
-  const getClient = (): ErpSessionClient =>
-    client ?? (createRouteClient() as unknown as ErpSessionClient)
+  const getClient = async (): Promise<ErpSessionClient> =>
+    client ?? ((await createRouteClient()) as unknown as ErpSessionClient)
 
   return {
     async findById(id: OrganizationId): Promise<Organization | null> {
-      const c = getClient()
+      const c = await getClient()
       await requireAuthUserId(c)
       const { data, error } = await c.from('organizations').select(ORG_COLUMNS).eq('id', id).maybeSingle()
       if (error) throw new ErpDataError(error.message)
@@ -41,7 +41,7 @@ export function createOrganizationRepository(client?: ErpSessionClient): Organiz
     },
 
     async findBySlug(slug: string): Promise<Organization | null> {
-      const c = getClient()
+      const c = await getClient()
       await requireAuthUserId(c)
       const { data, error } = await c
         .from('organizations')
@@ -54,7 +54,7 @@ export function createOrganizationRepository(client?: ErpSessionClient): Organiz
     },
 
     async listForUser(userId: ErpUserId): Promise<Organization[]> {
-      const c = getClient()
+      const c = await getClient()
       await requireMatchingAuthUser(c, userId)
       const memRes = await c
         .from('organization_members')
@@ -81,7 +81,7 @@ export function createOrganizationRepository(client?: ErpSessionClient): Organiz
     },
 
     async findDefaultForUser(userId: ErpUserId): Promise<Organization | null> {
-      const c = getClient()
+      const c = await getClient()
       await requireMatchingAuthUser(c, userId)
       const memRes = await c
         .from('organization_members')

@@ -1,9 +1,9 @@
 'use client'
-import { useState, useEffect, useCallback, type CSSProperties } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, type MotionStyle } from 'framer-motion'
 import { Menu, X, ChevronDown, Bell, Search, Tv, BookOpen, Users, Heart, Calendar, Home, UserCircle, LogIn, Play, Headphones, Church, Flame, Crown, Shield, GraduationCap, Sparkles, HeartHandshake, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/components/providers/AuthProvider'
@@ -123,15 +123,15 @@ export function Navbar() {
           isHome
             ? ({
                 // Liquid glass renforcé · densifie au scroll
-                '--lg-radius': '0px',
+                ...{ '--lg-radius': '0px',
                 '--lg-tint': scrolled ? '0.14' : '0.06',
                 '--lg-blur': scrolled ? '24px' : '14px',
-                '--lg-stroke': scrolled ? '0.22' : '0.14',
+                '--lg-stroke': scrolled ? '0.22' : '0.14' },
                 borderColor: scrolled ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.06)',
                 boxShadow: scrolled
                   ? '0 12px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08)'
                   : 'inset 0 1px 0 rgba(255,255,255,0.05)',
-              } as CSSProperties)
+              } satisfies MotionStyle & Record<`--${string}`, string>)
             : undefined
         }
       >
@@ -363,15 +363,15 @@ export function Navbar() {
               className="absolute bottom-0 left-0 right-0 max-h-[78vh] overflow-y-auto rounded-t-[1.75rem] lg lg--refract border-t border-white/10"
               style={
                 {
-                  '--lg-radius': '1.75rem 1.75rem 0 0',
+                  ...{ '--lg-radius': '1.75rem 1.75rem 0 0',
                   '--lg-tint': '0.12',
                   '--lg-blur': '22px',
-                  '--lg-stroke': '0.16',
+                  '--lg-stroke': '0.16' },
                   background:
                     'linear-gradient(180deg, rgba(18,16,28,0.92) 0%, rgba(8,8,14,0.96) 100%)',
                   boxShadow: '0 -20px 60px rgba(0,0,0,0.45)',
                   paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))',
-                } as CSSProperties
+                } satisfies MotionStyle & Record<`--${string}`, string>
               }
             >
               <div className="flex justify-center pt-3 pb-2" aria-hidden>

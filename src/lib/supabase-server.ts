@@ -2,29 +2,45 @@
  * CIER Platform — Clients Supabase côté serveur (App Router)
  *
  * À utiliser dans les Server Components, Route Handlers et Server Actions.
- * S'appuie sur @supabase/auth-helpers-nextjs (déjà installé) pour lire/écrire
+ * S'appuie sur @supabase/ssr pour lire/écrire
  * la session via les cookies — indispensable pour l'auth réelle SSR.
  *
  * En mode démo (Supabase non configuré), `getServerSession` / `getServerProfile`
  * renvoient null : les pages doivent alors retomber sur lib/mock (voir lib/queries.ts).
  */
 import { cookies } from 'next/headers'
-import {
-  createServerComponentClient,
-  createRouteHandlerClient,
-} from '@supabase/auth-helpers-nextjs'
+import { createServerClient as createSsrClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import type { ProfileRow } from '@/types/supabase'
 import { IS_DEMO_MODE } from '@/lib/supabase'
 
+async function createCookieClient(readOnly: boolean) {
+  const store = await cookies()
+  return createSsrClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { cookies: {
+      getAll: () => store.getAll(),
+      setAll: (values) => {
+        if (!readOnly) {
+          values.forEach(({ name, value, options }) => store.set(name, value, options))
+          return
+        }
+        try { values.forEach(({ name, value, options }) => store.set(name, value, options)) }
+        catch { /* Server Components are read-only; middleware refreshes the session. */ }
+      },
+    } },
+  )
+}
+
 /** Client lié à la session de l'utilisateur, pour Server Components (lecture). */
-export function createServerClient() {
-  return createServerComponentClient({ cookies })
+export async function createServerClient() {
+  return createCookieClient(true)
 }
 
 /** Client pour Route Handlers / Server Actions (lecture + écriture cookies). */
-export function createRouteClient() {
-  return createRouteHandlerClient({ cookies })
+export async function createRouteClient() {
+  return createCookieClient(false)
 }
 
 let publicServerClient: ReturnType<typeof createClient<any>> | null = null
@@ -70,7 +86,7 @@ export async function getVerifiedUser(client: AuthClient): Promise<VerifiedUser 
 /** Session courante côté serveur, ou null (démo ou non connecté). */
 export async function getServerSession() {
   if (IS_DEMO_MODE) return null
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
   const { data: { session } } = await supabase.auth.getSession()
   return session
 }
@@ -78,7 +94,7 @@ export async function getServerSession() {
 /** Profil enrichi de l'utilisateur connecté, ou null. */
 export async function getServerProfile(): Promise<ProfileRow | null> {
   if (IS_DEMO_MODE) return null
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
   const user = await getVerifiedUser(supabase)
   if (!user) return null
   const { data } = await supabase

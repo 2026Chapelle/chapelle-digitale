@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const supabase = createRouteClient()
+    const supabase = (await createRouteClient())
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (error) {
       if (next.startsWith('/admin')) {

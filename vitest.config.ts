@@ -9,6 +9,7 @@ const src = fileURLToPath(new URL('./src', import.meta.url))
 const emptyModule = fileURLToPath(new URL('./test/stubs/empty-module.ts', import.meta.url))
 
 export default defineConfig({
+  oxc: { jsx: { runtime: 'automatic' } },
   resolve: {
     alias: {
       '@': src,

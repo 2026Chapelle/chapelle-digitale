@@ -24,7 +24,7 @@ export interface NominativeAdmin {
 export async function getNominativeAdmin(): Promise<NominativeAdmin | null> {
   if (IS_DEMO_MODE) return null
   try {
-    const supabase = createRouteClient()
+    const supabase = (await createRouteClient())
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return null
     const { data } = await supabaseAdmin.from('profiles').select('role').eq('id', user.id).single()

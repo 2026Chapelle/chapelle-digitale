@@ -20,12 +20,9 @@ vi.mock('@/lib/supabase', () => ({
 vi.mock('@/lib/supabase-admin', () => ({
   supabaseAdmin: { from: mocks.adminFrom },
 }))
-vi.mock('@supabase/auth-helpers-nextjs', () => ({
-  createRouteHandlerClient: vi.fn(() => ({ auth: { getUser: mocks.getUser } })),
-  createServerComponentClient: vi.fn(() => ({
-    auth: { getUser: mocks.getUser },
-    from: mocks.serverFrom,
-  })),
+vi.mock('next/headers', () => ({ cookies: vi.fn(async () => ({ getAll: () => [], set: vi.fn() })) }))
+vi.mock('@supabase/ssr', () => ({
+  createServerClient: vi.fn(() => ({ auth: { getUser: mocks.getUser }, from: mocks.serverFrom })),
 }))
 
 import { getSessionProfile } from '@/lib/member-auth'

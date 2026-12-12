@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, resolve, relative } from 'node:path'
 
 const root = process.cwd()
 const homeSections = readFileSync(resolve(root, 'src/components/sections/HomeSections.tsx'), 'utf8')
@@ -20,7 +20,7 @@ describe('Accueil — section « Emporte Citadelle avec toi » (installation)', 
     const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(tsx?|jsx?)$/.test(f) && !/\.test\./.test(f)) files.push(p) } }
     walk(resolve(root, 'src'))
     const capture = files.filter((f) => readFileSync(f, 'utf8').includes("addEventListener('beforeinstallprompt'"))
-    expect(capture.map((f) => f.slice(root.length + 1))).toEqual(['src/components/home/pwa-install.ts'])
+    expect(capture.map((f) => relative(root, f).split('\\').join('/'))).toEqual(['src/components/home/pwa-install.ts'])
     const registers = files.filter((f) => /serviceWorker\s*\.\s*register/.test(readFileSync(f, 'utf8')))
     expect(registers).toEqual([])
   })

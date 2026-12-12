@@ -6,9 +6,9 @@ const auth = vi.hoisted(() => ({
   getSession: vi.fn(),
 }))
 
-vi.mock('@supabase/auth-helpers-nextjs', () => ({
-  createMiddlewareClient: vi.fn(({ res }: { res: any }) => {
-    res.cookies.set('sb-refresh-token', 'refreshed-value', { httpOnly: true })
+vi.mock('@supabase/ssr', () => ({
+  createServerClient: vi.fn((_url: string, _key: string, options: { cookies: { setAll: (values: { name: string; value: string; options: { httpOnly: boolean } }[]) => void } }) => {
+    options.cookies.setAll([{ name: 'sb-refresh-token', value: 'refreshed-value', options: { httpOnly: true } }])
     return { auth }
   }),
 }))

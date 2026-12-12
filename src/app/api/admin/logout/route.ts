@@ -7,7 +7,7 @@ export const runtime = 'nodejs'
 export async function POST() {
   let signOutSuccess = true
   try {
-    const supabase = createRouteClient()
+    const supabase = (await createRouteClient())
     const { error } = await supabase.auth.signOut()
     if (error) signOutSuccess = false
   } catch {

@@ -31,19 +31,18 @@ export interface FocusTrapOptions {
   /** Appelé quand Échap est pressé (fermeture). */
   onEscape?: () => void
   /** Élément à focaliser en priorité à l'ouverture (sinon 1er focusable). */
-  initialFocusRef?: RefObject<HTMLElement>
+  initialFocusRef?: RefObject<HTMLElement | null>
 }
 
 export function useFocusTrap<T extends HTMLElement>(
   active: boolean,
-  options: FocusTrapOptions = {},
-): RefObject<T> {
+  { onEscape, initialFocusRef }: FocusTrapOptions = {},
+): RefObject<T | null> {
   const containerRef = useRef<T>(null)
   // Refs « live » : évitent de relancer l'effet (donc de re-focaliser) à chaque
   // nouvelle closure d'onEscape / initialFocusRef passée par le parent.
-  const onEscapeRef = useRef(options.onEscape)
-  onEscapeRef.current = options.onEscape
-  const initialFocusRef = options.initialFocusRef
+  const onEscapeRef = useRef(onEscape)
+  useEffect(() => { onEscapeRef.current = onEscape }, [onEscape])
 
   useEffect(() => {
     if (!active) return

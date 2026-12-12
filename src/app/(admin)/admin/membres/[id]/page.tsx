@@ -1,5 +1,6 @@
 'use client'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useParams } from 'next/navigation'
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -24,7 +25,8 @@ function fmt(iso?: string | null, withTime = false) {
   try { return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) }) } catch { return '—' }
 }
 
-export default function MemberFichePage({ params }: { params: { id: string } }) {
+export default function MemberFichePage() {
+  const params = useParams<{ id: string }>()
   const router = useRouter()
   const [d, setD] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -152,7 +154,7 @@ export default function MemberFichePage({ params }: { params: { id: string } }) 
                       {a.status === 'nouvelle' && <button onClick={() => treatAlert(a.id, 'prise_en_charge')} className="text-[10px] px-2 py-1 rounded-lg font-inter" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B' }}>Prendre en charge</button>}
                       <button onClick={() => treatAlert(a.id, 'resolue')} className="text-[10px] px-2 py-1 rounded-lg font-inter" style={{ background: 'rgba(34,197,94,0.15)', color: '#22C55E' }}>Résoudre</button>
                     </div>
-                  )
+                  );
                 })}
               </div>
             )}
@@ -416,7 +418,7 @@ export default function MemberFichePage({ params }: { params: { id: string } }) 
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function Badge({ label, gold }: { label: string; gold?: boolean }) {

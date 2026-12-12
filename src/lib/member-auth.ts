@@ -27,7 +27,7 @@ export interface SessionProfile {
 export async function getVerifiedRouteProfile(): Promise<SessionProfile | null> {
   if (IS_DEMO_MODE) return null
   try {
-    const user = await getVerifiedUser(createRouteClient())
+    const user = await getVerifiedUser((await createRouteClient()))
     if (!user) return null
 
     const { data, error } = await supabaseAdmin
@@ -66,7 +66,7 @@ export async function getVerifiedRouteProfile(): Promise<SessionProfile | null> 
 export async function getSessionProfile(): Promise<SessionProfile | null> {
   if (IS_DEMO_MODE) return null
   try {
-    const user = await getVerifiedUser(createRouteClient())
+    const user = await getVerifiedUser((await createRouteClient()))
     if (!user) return null
     const { data } = await supabaseAdmin.from('profiles').select('*').eq('id', user.id).single()
     const profile = (data as Record<string, any>) || { id: user.id, email: user.email }

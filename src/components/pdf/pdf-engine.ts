@@ -61,11 +61,12 @@ export async function renderPdfTextLayer(params: {
   viewport: PdfPageViewport
 }): Promise<PdfTextLayerTask> {
   const pdfjs = await getPdfEngine()
-  return pdfjs.renderTextLayer({
+  const layer = new pdfjs.TextLayer({
     textContentSource: params.textContentSource,
     container: params.container,
     viewport: params.viewport,
-  }) as PdfTextLayerTask
+  })
+  return { promise: layer.render(), cancel: () => layer.cancel() }
 }
 export interface PdfDocumentProxy {
   numPages: number
@@ -92,7 +93,7 @@ export function getPdfEngine(): Promise<any> {
     enginePromise = import('pdfjs-dist').then((pdfjs) => {
       // Worker LOCAL bundlé (hash webpack), servi en same-origin. Pas de CDN.
       const workerUrl = new URL(
-        'pdfjs-dist/build/pdf.worker.min.js',
+        'pdfjs-dist/build/pdf.worker.min.mjs',
         import.meta.url,
       ).toString()
       pdfjs.GlobalWorkerOptions.workerSrc = workerUrl

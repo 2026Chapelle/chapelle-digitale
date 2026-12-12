@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { data, error } = await createRouteClient()
+    const { data, error } = await (await createRouteClient())
       .from('live_streams')
       .insert(body)
       .select()
@@ -56,7 +56,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json()
     const { id, ...updates } = body
-    const { data, error } = await createRouteClient()
+    const { data, error } = await (await createRouteClient())
       .from('live_streams')
       .update(updates)
       .eq('id', id)

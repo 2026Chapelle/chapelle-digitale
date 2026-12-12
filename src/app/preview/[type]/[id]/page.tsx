@@ -31,15 +31,19 @@ const TABLE_MAP: Record<string, string> = {
 function youtubeId(url?: string): string | null {
   if (!url) return null
   const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([\w-]{11})/)
-  return m ? m[1] : (/^[\w-]{11}$/.test(url) ? url : null)
+  return m ? m[1] : (/^[\w-]{11}$/.test(url) ? url : null);
 }
 
 const fmt = (s?: string) => { if (!s) return ''; try { return new Date(s).toLocaleString('fr-FR') } catch { return s } }
 
-export default async function PreviewPage({ params, searchParams }: { params: { type: string; id: string }; searchParams?: { vue?: string } }) {
+export default async function PreviewPage(
+  props: { params: Promise<{ type: string; id: string }>; searchParams?: Promise<{ vue?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const mobile = searchParams?.vue === 'mobile'
   // Garde : admin uniquement.
-  if (!isValidAdminToken(cookies().get('cier_admin')?.value)) {
+  if (!isValidAdminToken((await cookies()).get('cier_admin')?.value)) {
     return <Centered title="Accès réservé" text="Cet aperçu est réservé à l'administration connectée." />
   }
   const table = TABLE_MAP[params.type]

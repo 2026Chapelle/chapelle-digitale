@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
 export async function GET() {
   try {
     // En réel, on passe le client Route Handler (lecture/écriture cookies OK).
-    const summary = await getDashboardSummary(IS_DEMO_MODE ? undefined : createRouteClient())
+    const summary = await getDashboardSummary(IS_DEMO_MODE ? undefined : (await createRouteClient()))
     return NextResponse.json({ ok: true, demo: IS_DEMO_MODE, data: summary })
   } catch (err) {
     return NextResponse.json(

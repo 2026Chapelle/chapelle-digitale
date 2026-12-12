@@ -21,10 +21,10 @@ export type { DashboardSummary }
 /**
  * Client Supabase à utiliser. Les fonctions acceptent un client optionnel pour
  * fonctionner aussi bien dans un Server Component (défaut : createServerClient)
- * que dans un Route Handler (qui passe createRouteClient()). Typé librement car
+ * que dans un Route Handler (qui passe (await createRouteClient())). Typé librement car
  * le client n'est pas généré tant que `npm run db:generate` n'a pas tourné.
  */
-type DbClient = ReturnType<typeof createServerClient>
+type DbClient = Awaited<ReturnType<typeof createServerClient>>
 type MaybeClient = DbClient | undefined
 
 // ---------------------------------------------------------------------------
@@ -49,7 +49,7 @@ const DEMO_SUMMARY: DashboardSummary = {
 export async function getDashboardSummary(client?: MaybeClient): Promise<DashboardSummary> {
   if (IS_DEMO_MODE) return DEMO_SUMMARY
 
-  const supabase = client ?? createServerClient()
+  const supabase = client ?? (await createServerClient())
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return DEMO_SUMMARY
 
@@ -76,7 +76,7 @@ export async function getDashboardSummary(client?: MaybeClient): Promise<Dashboa
 export async function getNotifications(limit = 20, client?: MaybeClient): Promise<NotificationRow[]> {
   if (IS_DEMO_MODE) return []
 
-  const supabase = client ?? createServerClient()
+  const supabase = client ?? (await createServerClient())
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
 
@@ -93,7 +93,7 @@ export async function getNotifications(limit = 20, client?: MaybeClient): Promis
 export async function getCommunityPrayers(limit = 30, client?: MaybeClient) {
   if (IS_DEMO_MODE) return []
 
-  const supabase = client ?? createServerClient()
+  const supabase = client ?? (await createServerClient())
   const { data } = await supabase
     .from('priere_demandes')
     .select('*')
@@ -108,7 +108,7 @@ export async function getCommunityPrayers(limit = 30, client?: MaybeClient) {
 export async function getMyFormations(client?: MaybeClient) {
   if (IS_DEMO_MODE) return []
 
-  const supabase = client ?? createServerClient()
+  const supabase = client ?? (await createServerClient())
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
 

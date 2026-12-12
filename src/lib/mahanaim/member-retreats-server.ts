@@ -199,7 +199,7 @@ async function verifiedMemberId():
   > {
   try {
     const authClient =
-      createServerClient()
+      (await createServerClient())
 
     const {
       data: {
@@ -370,7 +370,7 @@ export async function listMemberRetreats():
 
   try {
     const db =
-      createServerClient().schema('chapelle')
+      (await createServerClient()).schema('chapelle')
 
     const {
       data,
@@ -521,7 +521,7 @@ export async function getMemberRetreatBySlug(
 
   try {
     const db =
-      createServerClient()
+      (await createServerClient())
         .schema('chapelle')
 
     const {

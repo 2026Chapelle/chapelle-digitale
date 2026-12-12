@@ -29,15 +29,15 @@ const MEM_COLUMNS =
 export function createOrganizationMembershipRepository(
   client?: ErpSessionClient,
 ): OrganizationMembershipRepository {
-  const getClient = (): ErpSessionClient =>
-    client ?? (createRouteClient() as unknown as ErpSessionClient)
+  const getClient = async (): Promise<ErpSessionClient> =>
+    client ?? ((await createRouteClient()) as unknown as ErpSessionClient)
 
   return {
     async findMembership(
       organizationId: OrganizationId,
       userId: ErpUserId,
     ): Promise<OrganizationMembership | null> {
-      const c = getClient()
+      const c = await getClient()
       await requireMatchingAuthUser(c, userId)
       const { data, error } = await c
         .from('organization_members')
@@ -51,7 +51,7 @@ export function createOrganizationMembershipRepository(
     },
 
     async listByOrganization(organizationId: OrganizationId): Promise<OrganizationMembership[]> {
-      const c = getClient()
+      const c = await getClient()
       await requireAuthUserId(c)
       const { data, error } = await c
         .from('organization_members')
@@ -65,7 +65,7 @@ export function createOrganizationMembershipRepository(
     },
 
     async listByUser(userId: ErpUserId): Promise<OrganizationMembership[]> {
-      const c = getClient()
+      const c = await getClient()
       await requireMatchingAuthUser(c, userId)
       const { data, error } = await c
         .from('organization_members')

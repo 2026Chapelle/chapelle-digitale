@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
   const sp = await getVerifiedRouteProfile()
   if (!sp) {
     // Si la session existait mais qu'aucun profil SQL n'est présent, révoquer la session auth Supabase par sécurité.
-    try { await createRouteClient().auth.signOut() } catch { /* best-effort */ }
+    try { await (await createRouteClient()).auth.signOut() } catch { /* best-effort */ }
     const res = NextResponse.json({ ok: false, message: 'Session non établie ou profil SQL inexistant. Reconnectez-vous.' }, { status: 401 })
     clearAdminCookie(res)
     return res
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
   if (!isAdminCapable(sp.role)) {
     // Ne jamais laisser une session admin non autorisée : révoquer la session Supabase créée.
-    try { await createRouteClient().auth.signOut() } catch { /* best-effort */ }
+    try { await (await createRouteClient()).auth.signOut() } catch { /* best-effort */ }
     const res = NextResponse.json({ ok: false, code: 'not_admin', message: "Ce compte n'a pas accès à l'administration." }, { status: 403 })
     clearAdminCookie(res)
     return res

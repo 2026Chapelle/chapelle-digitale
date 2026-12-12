@@ -47,7 +47,7 @@ async function recordSignupIfRecent(uid: string, createdAt: unknown): Promise<vo
 async function currentUserId(): Promise<string | null> {
   if (IS_DEMO_MODE) return null
   try {
-    const user = await getVerifiedUser(createRouteClient())
+    const user = await getVerifiedUser((await createRouteClient()))
     return user?.id ?? null
   } catch {
     return null

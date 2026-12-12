@@ -23,11 +23,6 @@ const nextConfig = {
   // bundle standalone portable (Passenger/PlanetHoster). Import serveur uniquement
   // (routes runtime='nodejs') — jamais dans le middleware Edge.
   transpilePackages: ['@simplewebauthn/server'],
-  // Le type-checking TypeScript reste actif (sécurité). ESLint est désactivé
-  // pendant le build : la résolution du plugin @typescript-eslint est instable
-  // dans l'environnement de build portable (next/typescript). Lint en dev via
-  // `npm run lint`.
-  eslint: { ignoreDuringBuilds: true },
   images: {
     // Hébergement Node mutualisé (PlanetHoster / N0C) : on désactive
     // l'optimisation serveur qui dépend du binaire natif `sharp` (compilé
