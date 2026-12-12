@@ -17,12 +17,12 @@ export const metadata: Metadata = {
     description: '28, 29 et 30 décembre 2026 · 19h30 GMT · 100 % en ligne · Participation gratuite. Inscris-toi !',
     url: 'https://citadelle.chapelleduroyaume.org/3-jours-du-surnaturel',
     siteName: 'Citadelle', locale: 'fr_FR', type: 'website',
-    images: [{ url: 'https://citadelle.chapelleduroyaume.org/images/surnaturel/partage-officiel-2026-r45.jpg', width: 1920, height: 1080, type: 'image/jpeg', alt: 'Affiche officielle des 3 Jours du Surnaturel' }],
+    images: [{ url: 'https://citadelle.chapelleduroyaume.org/images/surnaturel/partage-officiel-2026-r46.jpg', width: 1920, height: 1080, type: 'image/jpeg', alt: 'Affiche officielle des 3 Jours du Surnaturel' }],
   },
   twitter: {
     card: 'summary_large_image', title: 'Les 3 Jours du Surnaturel',
     description: 'À la rencontre du Dieu des prodiges · 28–30 décembre 2026 · 19h30 GMT · Gratuit',
-    images: ['https://citadelle.chapelleduroyaume.org/images/surnaturel/partage-officiel-2026-r45.jpg'],
+    images: ['https://citadelle.chapelleduroyaume.org/images/surnaturel/partage-officiel-2026-r46.jpg'],
   },
   robots: { index: false, follow: false },
 }

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import styles from './surnaturel.module.css'
-import { ConfirmationActions, CAMPAIGN_SHARE_TEXT } from './ConversionActions'
+import { ConfirmationActions, CampaignShareActions } from './ConversionActions'
 
 function internationalPhone(raw: string, country: string): string | null {
   let phone = raw.trim().replace(/[\s().-]/g, '')
@@ -13,28 +13,29 @@ function internationalPhone(raw: string, country: string): string | null {
   return phone
 }
 
+// A session receipt is not a public lookup of another person's registration.
+// Never store a raw phone or a participant name in browser storage.
+async function rememberConfirmation(phone: string): Promise<boolean> {
+  try {
+    const key = 'citadelle:surnaturel:2026:receipt:v1'
+    const saved = JSON.parse(sessionStorage.getItem(key) || 'null') as {salt:string;digests:string[]}|null
+    const salt = saved && /^[a-f0-9]{32}$/.test(saved.salt) ? saved.salt : Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('')
+    const raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt+':'+phone))
+    const digest = Array.from(new Uint8Array(raw),b=>b.toString(16).padStart(2,'0')).join('')
+    const digests = Array.isArray(saved?.digests) ? saved.digests.filter(v=>typeof v==='string' && /^[a-f0-9]{64}$/.test(v)).slice(-7) : []
+    const repeat = digests.includes(digest)
+    sessionStorage.setItem(key,JSON.stringify({salt,digests:[...digests.filter(v=>v!==digest),digest]}))
+    return repeat
+  } catch { return false }
+}
+
 export function RegistrationForm({ enabled, localRecipe = false, hasGuide = false }: {enabled:boolean; localRecipe?:boolean; hasGuide?:boolean}) {
   const [hydrated,setHydrated] = useState(false)
   const [pending,setPending] = useState(false)
   const [result,setResult] = useState<{ok:boolean;message:string}|null>(null)
   const [participant,setParticipant] = useState('')
   const [open,setOpen] = useState(false)
-  const [shareFile,setShareFile] = useState<File|null>(null)
-  const [shareNote,setShareNote] = useState('')
-  useEffect(() => {
-    if (!result?.ok || localRecipe || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return
-    const controller = new AbortController()
-    fetch('/images/surnaturel/partage-officiel-2026-r45.jpg',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('Image indisponible');return r.blob()}).then(blob=>{
-      const file = new File([blob],'Les-3-Jours-du-Surnaturel.jpg',{type:'image/jpeg'})
-      if (!controller.signal.aborted && navigator.canShare({files:[file]})) setShareFile(file)
-    }).catch(()=>{})
-    return ()=>controller.abort()
-  }, [result?.ok,localRecipe])
-  async function sharePoster() {
-    if (!shareFile || localRecipe) return
-    try { await navigator.share({files:[shareFile],text:CAMPAIGN_SHARE_TEXT}); setShareNote('') }
-    catch (e) { if (!(e instanceof DOMException && e.name==='AbortError')) setShareNote('Le partage avec image est indisponible. Télécharge l’affiche, puis utilise le lien WhatsApp.') }
-  }
+  const [repeat,setRepeat] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const reopen = useRef<HTMLButtonElement>(null)
   const submitting = useRef(false)
@@ -61,15 +62,15 @@ export function RegistrationForm({ enabled, localRecipe = false, hasGuide = fals
       const r = await fetch('/api/campaigns/surnaturel/registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,country,consent:values.get('consent')==='on'}),cache:'no-store'})
       const data = await r.json()
       const ok = r.ok && data.ok === true
+      if (ok) {setRepeat(await rememberConfirmation(phone));setParticipant(name);setOpen(true)}
       setResult({ok,message:typeof data.message==='string'?data.message:'Impossible de confirmer ton inscription.'})
-      if (ok) {setParticipant(name);setOpen(true)}
     } catch {setResult({ok:false,message:'Connexion indisponible. Réessaie dans quelques instants.'})}
     finally {submitting.current=false;setPending(false)}
   }
   return <div className={styles.regForm} data-registration-r3="true" data-registration-r45="true" data-registration-ready={hydrated ? "true" : "false"}>
     <h3>Je confirme ma participation.</h3>
     {result?.ok ? <>
-      <div role="status" className={styles.status}><strong>Ton inscription est confirmée !</strong><p>Rendez-vous les 28, 29 et 30 décembre à 19h30 GMT.</p></div>
+      <div role="status" className={styles.status}><strong>{repeat?'Ta participation est déjà confirmée !':'Ton inscription est confirmée !'}</strong><p>Rendez-vous les 28, 29 et 30 décembre à 19h30 GMT.</p></div>
       <button ref={reopen} type="button" onClick={()=>setOpen(true)}>Retrouver ma confirmation</button>
       <ConfirmationActions hasGuide={hasGuide} localRecipe={localRecipe}/>
       <dialog ref={dialog} className={styles.confirmationDialog} aria-labelledby="campaign-confirmation-title" aria-describedby="campaign-confirmation-copy" onClose={()=>{setOpen(false);reopen.current?.focus()}}>
@@ -80,21 +81,18 @@ export function RegistrationForm({ enabled, localRecipe = false, hasGuide = fals
           </div>
           <div className={styles.confirmationPanel}>
             <p className={styles.confirmationEyebrow}>LES 3 JOURS DU SURNATUREL</p>
-            <h3 id="campaign-confirmation-title">Merci, {participant} !<br/><span>Ton inscription est confirmée.</span></h3>
+            <h3 id="campaign-confirmation-title">{repeat?'Heureux de te retrouver !':`Merci, ${participant} !`}<br/><span>{repeat?'Tu as déjà confirmé ta participation.':'Ton inscription est confirmée.'}</span></h3>
             <div className={styles.confirmationSuccess}>
               <div className={styles.confirmationSeal} aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" stroke="currentColor" strokeWidth="1.4"/><path d="m14 24 7 7 14-15" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
-              <p id="campaign-confirmation-copy">Ta participation est prise en compte. Nous nous réjouissons de vivre ces trois jours avec toi. Une seule inscription est conservée par numéro WhatsApp.</p>
+              <p id="campaign-confirmation-copy">{repeat?'Ta confirmation précédente reste valable. Il est inutile de recommencer ton inscription.':'Ta participation est prise en compte. Nous nous réjouissons de vivre ces trois jours avec toi. Si tu étais déjà inscrit, ta première inscription reste valable. Une seule inscription est conservée par numéro WhatsApp.'}</p>
             </div>
             <div className={styles.confirmationDate}><strong>28, 29 et 30 décembre · 19h30 GMT</strong><span>Prépare ton cœur pour ces trois soirées. · 100 % en ligne</span></div>
             <div className={styles.confirmationLinks}>
               <a className={styles.confirmationPrimary} href="/" data-track="surnaturel_activation" data-track-label="citadelle">Découvrir Citadelle <span aria-hidden="true">↗</span></a>
               {hasGuide && <a className={styles.confirmationGuide} href="/images/surnaturel/guide-consecration.pdf" download data-track="surnaturel_activation" data-track-label="guide">Télécharger mon guide de consécration ↓</a>}
               <a className={styles.confirmationGuide} href="/images/surnaturel/surnaturel-2026.ics" download data-track="surnaturel_activation" data-track-label="calendar">Ajouter les 3 soirées à mon calendrier ↗</a>
-              {!localRecipe && <a className={styles.confirmationGuide} href={'https://wa.me/?text='+encodeURIComponent(CAMPAIGN_SHARE_TEXT)} target="_blank" rel="noopener noreferrer" data-track="surnaturel_activation" data-track-label="share_whatsapp">Inviter une personne sur WhatsApp ↗</a>}
-              {shareFile && <button type="button" className={styles.confirmationShare} onClick={sharePoster} data-track="surnaturel_activation" data-track-label="share_poster">Partager l’affiche et le lien ↗</button>}
-              <a className={styles.confirmationPosterLink} href="/images/surnaturel/partage-officiel-2026-r45.jpg" download="Les-3-Jours-du-Surnaturel.jpg">Télécharger l’affiche horizontale ↓</a>
+              <CampaignShareActions localRecipe={localRecipe}/>
             </div>
-            {shareNote && <p role="status" className={styles.confirmationHint}>{shareNote}</p>}
             <p className={styles.confirmationHint}>Les informations du direct seront communiquées par l’équipe. Aucun message automatique n’a été envoyé.</p>
             {localRecipe && <p className={styles.confirmationHint}>Aperçu local · partage externe désactivé.</p>}
           </div>
