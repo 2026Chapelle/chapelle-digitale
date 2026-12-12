@@ -1,9 +1,10 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { eventTime } from './eventTime'
 import Link from 'next/link'
 import {
-  MapPin, Clock, ChevronRight, ChevronLeft, LayoutGrid, CalendarDays,
+  MapPin, ChevronRight, ChevronLeft, LayoutGrid, CalendarDays,
   ArrowRight, Globe, Video, X, MessageCircle, Loader2, Sparkles,
 } from 'lucide-react'
 import { IS_DEMO_MODE } from '@/lib/supabase'
@@ -32,7 +33,7 @@ interface PublicEvent {
   ctaHref: string
   ctaLabel: string
   plateforme: string
-  estPasse: boolean
+  endsAt: Date | null
 }
 
 const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
@@ -40,18 +41,18 @@ const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
 const FILTERS = ['Tout', 'En ligne', 'Présentiel'] as const
 type Filter = typeof FILTERS[number]
 
-const hhmm = (d: Date | null) => (d ? d.toTimeString().slice(0, 5) : '')
+const hhmm = (d: Date | null) => (d ? d.toISOString().slice(11, 16) : '')
 
 function mapEvent(ev: any): PublicEvent {
-  const start = ev.starts_at ? new Date(ev.starts_at) : null
-  const end = ev.ends_at ? new Date(ev.ends_at) : null
+  const start = ev.starts_at && Number.isFinite(Date.parse(ev.starts_at)) ? new Date(ev.starts_at) : null
+  const end = start && Date.parse(ev.ends_at) > +start ? new Date(ev.ends_at) : null
   return {
     id: ev.id,
     slug: ev.slug ?? null,
     titre: ev.title || 'Événement',
     description: ev.description || '',
     startsAt: start,
-    date: ev.starts_at ? String(ev.starts_at).slice(0, 10) : '',
+    date: start?.toISOString().slice(0, 10) ?? '',
     heure: hhmm(start),
     heureFin: end ? hhmm(end) : '',
     lieu: ev.location || (ev.is_online ? 'En ligne' : '—'),
@@ -61,7 +62,7 @@ function mapEvent(ev: any): PublicEvent {
     ctaHref: ev.cta_href || '',
     ctaLabel: ev.cta_label || "S'inscrire",
     plateforme: ev.platform || '',
-    estPasse: start ? start.getTime() < Date.now() : false,
+    endsAt: end,
   }
 }
 
@@ -77,18 +78,84 @@ function waLink(v?: string): string | null {
 function formatDate(dateStr: string) {
   const d = new Date(dateStr)
   return {
-    day: d.toLocaleDateString('fr-FR', { day: '2-digit' }),
-    month: d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''),
-    full: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    day: d.toLocaleDateString('fr-FR', { timeZone: 'UTC', day: '2-digit' }),
+    month: d.toLocaleDateString('fr-FR', { timeZone: 'UTC', month: 'short' }).replace('.', ''),
+    full: d.toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
   }
 }
 
+function schedule(event: PublicEvent) {
+  if (!event.date) return 'Date à confirmer'
+  const first = formatDate(event.date).full + ' à ' + event.heure
+  const last = event.endsAt?.toISOString().slice(0, 10)
+  if (!last) return first + ' GMT'
+  return first + ' – ' + (last === event.date ? '' : formatDate(last).full + ' à ') + event.heureFin + ' GMT'
+}
+
+function ScheduleDetails({ event }: { event: PublicEvent }) {
+  const last = event.endsAt?.toISOString().slice(0, 10)
+  if (!last || !event.date || event.date === last) return <span>{schedule(event)}</span>
+  const sameMonth = event.date.slice(0, 7) === last.slice(0, 7)
+  const first = sameMonth ? Number(event.date.slice(-2)) : formatDate(event.date).full
+  const end = sameMonth
+    ? new Date(last).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    : formatDate(last).full
+  const isSurnaturel = event.date === '2026-12-28' && last === '2026-12-30'
+    && event.titre.trim().toLowerCase() === 'les 3 jours du surnaturel'
+  return (
+    <span>
+      <span className="block">Du {first} au {end}</span>
+      {isSurnaturel && <span className="block text-white">Chaque soir à 19h30 GMT</span>}
+      <span className="block text-xs font-normal leading-5 text-violet-100">
+        Début le {formatDate(event.date).day} {formatDate(event.date).month} à {event.heure} · Fin le {formatDate(last).day} {formatDate(last).month} à {event.heureFin} GMT
+      </span>
+    </span>
+  )
+}
+
+function Registration({ event }: { event: PublicEvent }) {
+  return event.ctaHref ? (
+    <a href={event.ctaHref} target="_blank" rel="noreferrer" className="btn-gold-cinematic">
+      {event.ctaLabel} <ArrowRight className="w-4 h-4" />
+    </a>
+  ) : (
+    <EventRegisterButton eventId={event.id} eventTitre={event.titre}
+      eventDate={schedule(event)} label={event.ctaLabel} />
+  )
+}
+
 export default function EvenementsPage() {
+  const [now, setNow] = useState(Date.now)
+
   const [activeFilter, setActiveFilter] = useState<Filter>('Tout')
   const [calendarView, setCalendarView] = useState(false)
   const [events, setEvents] = useState<PublicEvent[]>([])
+  useEffect(() => {
+    const refresh = () => setNow(Date.now())
+    const current = Date.now()
+    const next = events.flatMap(e => [e.startsAt?.getTime() ?? NaN, eventTime(e.startsAt, e.endsAt, current).until])
+      .filter(time => time > now).reduce((min, time) => Math.min(min, time), current + 60000)
+    const timer = window.setTimeout(refresh, Math.max(1, next - current))
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [now, events])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<PublicEvent | null>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!selected || !dialog) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    dialog.showModal()
+    return () => {
+      dialog.close()
+      document.body.style.overflow = previous
+    }
+  }, [selected])
   const [monthCursor, setMonthCursor] = useState(() => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d })
 
   useEffect(() => {
@@ -110,17 +177,17 @@ export default function EvenementsPage() {
     return () => { cancelled = true }
   }, [])
 
-  const matchFilter = (e: PublicEvent) =>
-    activeFilter === 'Tout' || (activeFilter === 'En ligne' ? e.enLigne : !e.enLigne)
-
-  const upcoming = useMemo(
-    () => events.filter((e) => !e.estPasse && matchFilter(e)),
-    [events, activeFilter],
-  )
-  const past = useMemo(
-    () => events.filter((e) => e.estPasse && matchFilter(e)).sort((a, b) => (b.startsAt?.getTime() ?? 0) - (a.startsAt?.getTime() ?? 0)),
-    [events, activeFilter],
-  )
+  const { upcoming, past } = useMemo(() => {
+    const upcoming: PublicEvent[] = []
+    const past: PublicEvent[] = []
+    for (const event of events) {
+      if (activeFilter !== 'Tout' && (activeFilter === 'En ligne') !== event.enLigne) continue
+      const finished = eventTime(event.startsAt, event.endsAt, now).status === 'Terminé'
+      const group = finished ? past : upcoming
+      group.push(event)
+    }
+    return { upcoming, past: past.reverse() }
+  }, [events, activeFilter, now])
 
   const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
 
@@ -136,32 +203,32 @@ export default function EvenementsPage() {
     <div className="min-h-screen bg-charbon pt-24 pb-20">
 
       {/* ── Hero ── */}
-      <section className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 mb-14 relative">
+      <section className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 mb-8 relative">
         <div className="halo-gold w-[700px] h-[360px] -top-10 right-0" />
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="relative">
           <div className="section-label-dark">
             <Sparkles className="w-3 h-3" />
             Agenda &amp; Événements
           </div>
-          <h1 className="heading-cinematic-xl mb-5">
-            Prochains
-            <span className="block text-cinematic-gold">Événements</span>
+          <h1 className="font-[family-name:var(--font-poppins)] text-4xl sm:text-5xl lg:text-6xl tracking-tight font-bold leading-tight text-white mb-4">
+            Prochains{' '}
+            <span className="block md:inline text-cinematic-gold">Événements</span>
           </h1>
-          <p className="font-inter text-base md:text-lg max-w-2xl mb-8 leading-relaxed" style={{ color: 'rgba(245,230,216,0.55)' }}>
+          <p className="font-inter text-base md:text-lg max-w-3xl mb-5 leading-relaxed" style={{ color: 'rgba(245,230,216,0.55)' }}>
             Rejoignez nos rassemblements, cultes, formations et veillées — en ligne et en présentiel, partout dans le monde.
           </p>
 
           {!loading && events.length > 0 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex flex-wrap items-center gap-8">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex flex-wrap items-center gap-4 sm:gap-8">
               {[
-                { value: upcoming.length, label: 'événements à venir', icon: '📅' },
-                { value: events.filter((e) => !e.estPasse && e.enLigne).length, label: 'en ligne', icon: '🌍' },
+                { value: upcoming.length, label: upcoming.length === 1 ? 'événement en cours ou à venir' : 'événements en cours ou à venir', icon: CalendarDays },
+                { value: events.filter((e) => eventTime(e.startsAt, e.endsAt, now).status !== 'Terminé' && e.enLigne).length, label: 'en ligne', icon: Globe },
               ].map((stat) => (
                 <div key={stat.label} className="flex items-center gap-3">
-                  <span className="text-2xl">{stat.icon}</span>
+                  <stat.icon aria-hidden="true" className="w-5 h-5 text-amber-200" />
                   <div>
-                    <div className="font-cinzel text-xl font-black text-white">{stat.value}</div>
-                    <div className="text-xs font-inter" style={{ color: 'rgba(245,230,216,0.4)' }}>{stat.label}</div>
+                    <div className="font-[family-name:var(--font-poppins)] text-xl font-black text-white">{stat.value}</div>
+                    <div className="text-xs font-inter" style={{ color: 'rgba(245,230,216,0.78)' }}>{stat.label}</div>
                   </div>
                 </div>
               ))}
@@ -210,7 +277,7 @@ export default function EvenementsPage() {
         ) : events.length === 0 ? (
           <div className="text-center py-24">
             <div className="text-5xl mb-4">📅</div>
-            <p className="font-cinzel text-xl text-white mb-2">Aucun événement disponible</p>
+            <p className="font-[family-name:var(--font-poppins)] text-xl text-white mb-2">Aucun événement disponible</p>
             <p className="font-inter text-sm" style={{ color: 'rgba(245,230,216,0.4)' }}>Les prochains rassemblements seront publiés ici très bientôt.</p>
           </div>
         ) : calendarView ? (
@@ -218,52 +285,42 @@ export default function EvenementsPage() {
         ) : upcoming.length === 0 ? (
           <div className="text-center py-20">
             <div className="text-5xl mb-4">📅</div>
-            <p className="font-cinzel text-lg" style={{ color: 'rgba(245,230,216,0.45)' }}>Aucun événement à venir dans cette catégorie</p>
+            <p className="font-[family-name:var(--font-poppins)] text-lg" style={{ color: 'rgba(245,230,216,0.45)' }}>Aucun événement en cours ou à venir dans cette catégorie</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {upcoming.map((event, i) => {
-              const dateFmt = formatDate(event.date)
-              return (
-                <motion.div key={event.id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.04 * (i % 4) }}>
-                  <button onClick={() => setSelected(event)} className="w-full text-left card-cinematic overflow-hidden group flex">
-                    <div className="w-1.5 flex-shrink-0" style={{ background: '#D4AF37' }} />
+          <div className="space-y-8">
+            {upcoming.map(event => (
+              <motion.article key={event.id} initial={{ y: 16 }} whileInView={{ y: 0 }}
+                viewport={{ once: true }} transition={{ duration: 0.4 }}>
+                <div className="grid items-center gap-5 rounded-3xl border border-violet-300/30 bg-gradient-to-br from-[#422668] via-[#281b48] to-[#110e21] p-3 text-white shadow-xl motion-safe:transition motion-safe:hover:-translate-y-1 hover:border-amber-200/60 sm:p-6 lg:gap-8">
+                  <div className={event.image ? 'grid items-center gap-6 lg:grid-cols-[1.15fr_1fr]' : ''}>
                     {event.image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={event.image} alt="" loading="lazy" decoding="async" className="w-28 h-auto object-cover flex-shrink-0 hidden sm:block" />
+                      <button onClick={() => setSelected(event)} className="min-w-0 w-full rounded-2xl bg-black/25 shadow-[0_0_32px_rgba(239,193,94,0.16)] focus-visible:ring-2 focus-visible:ring-amber-200">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={event.image} alt={'Affiche officielle — ' + event.titre} decoding="async"
+                          className="aspect-video w-full rounded-2xl object-contain" />
+                      </button>
                     )}
-                    <div className="flex-1 p-5">
-                      <div className="flex items-start justify-between gap-3 mb-3">
-                        <div className="flex-shrink-0 w-12 h-12 rounded-xl flex flex-col items-center justify-center" style={{ background: 'rgba(212,175,55,0.12)', border: '1px solid rgba(212,175,55,0.25)' }}>
-                          <span className="font-cinzel text-lg font-black leading-none" style={{ color: '#F5E6A7' }}>{dateFmt.day}</span>
-                          <span className="text-[10px] font-inter font-semibold uppercase" style={{ color: '#D4AF37' }}>{dateFmt.month}</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                            {event.plateforme && (
-                              <span className="text-[10px] font-inter font-bold px-2 py-0.5 rounded-full" style={{ background: 'rgba(212,175,55,0.12)', color: '#D4AF37' }}>{event.plateforme}</span>
-                            )}
-                            <span className="text-[10px] font-inter font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
-                              style={event.enLigne ? { background: 'rgba(14,165,233,0.15)', color: '#7DD3FC' } : { background: 'rgba(34,197,94,0.15)', color: '#86EFAC' }}>
-                              {event.enLigne ? <><Video className="w-2.5 h-2.5" /> En ligne</> : <><MapPin className="w-2.5 h-2.5" /> Présentiel</>}
-                            </span>
-                          </div>
-                          <h3 className="font-cinzel font-bold text-white text-sm leading-snug transition-colors group-hover:text-gold-light">{event.titre}</h3>
-                        </div>
+                    <div className="min-w-0 space-y-4 p-2 break-words">
+                      <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
+                        <span className="rounded-full bg-amber-100 px-3 py-1 text-violet-950">{eventTime(event.startsAt, event.endsAt, now).status}</span>
+                        {event.enLigne ? 'En ligne' : event.lieu}
+                        {event.plateforme && <span className="text-violet-200">{event.plateforme}</span>}
                       </div>
-                      {event.description && <p className="text-xs font-inter leading-relaxed mb-4 line-clamp-2" style={{ color: 'rgba(245,230,216,0.5)' }}>{event.description}</p>}
-                      <div className="flex flex-wrap items-center gap-3 text-xs font-inter mb-4" style={{ color: 'rgba(245,230,216,0.4)' }}>
-                        {event.heure && <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {event.heure}</span>}
-                        <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {event.lieu}</span>
+                      <h3 className="font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight sm:text-3xl">{event.titre}</h3>
+                      {event.description && <p className="line-clamp-3 leading-relaxed text-violet-100">{event.description}</p>}
+                      <p className="flex items-start gap-2 text-sm font-semibold leading-6 text-amber-100">
+                        <CalendarDays className="mt-1 h-4 w-4 shrink-0" /><ScheduleDetails event={event} />
+                      </p>
+                      <div className="flex flex-wrap items-center gap-4 [&_input]:min-w-0 [&_input]:w-full [&_.input-cinematic]:flex-auto sm:[&_.input-cinematic]:basis-32 [&_div.flex]:flex-wrap">
+                        <Registration event={event} />
+                        <button onClick={() => setSelected(event)} className="py-3 text-sm font-semibold underline underline-offset-4 hover:text-amber-200">Découvrir le programme</button>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-inter font-semibold px-4 py-2 rounded-full transition-all group-hover:gap-2.5" style={{ background: 'rgba(212,175,55,0.12)', color: '#F5E6A7', border: '1px solid rgba(212,175,55,0.25)' }}>
-                        Voir les détails <ChevronRight className="w-3.5 h-3.5" />
-                      </span>
                     </div>
-                  </button>
-                </motion.div>
-              )
-            })}
+                  </div>
+                </div>
+              </motion.article>
+            ))}
           </div>
         )}
       </section>
@@ -271,23 +328,23 @@ export default function EvenementsPage() {
       {/* ── Événements passés ── */}
       {!loading && past.length > 0 && !calendarView && (
         <section className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 mb-16">
-          <h2 className="font-cinzel text-xl font-bold mb-6 flex items-center gap-3" style={{ color: 'rgba(245,230,216,0.45)' }}>
+          <h2 className="font-[family-name:var(--font-poppins)] text-xl font-bold mb-6 flex items-center gap-3" style={{ color: 'rgba(245,230,216,0.92)' }}>
             <span>Événements passés</span><div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {past.slice(0, 6).map((event) => {
               const dateFmt = formatDate(event.date)
               return (
-                <button key={event.id} onClick={() => setSelected(event)} className="text-left card-cinematic p-5 flex items-center gap-4 opacity-60 hover:opacity-100 transition-opacity">
+                <button key={event.id} onClick={() => setSelected(event)} className="text-left card-cinematic p-5 flex items-center gap-4 motion-safe:transition hover:border-amber-200/50">
                   <div className="w-11 h-11 rounded-xl flex flex-col items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.05)' }}>
-                    <span className="font-cinzel text-base font-black leading-none" style={{ color: 'rgba(245,230,216,0.5)' }}>{dateFmt.day}</span>
-                    <span className="text-[9px] font-inter font-semibold uppercase" style={{ color: 'rgba(245,230,216,0.35)' }}>{dateFmt.month}</span>
+                    <span className="font-[family-name:var(--font-poppins)] text-base font-black leading-none" style={{ color: 'rgba(245,230,216,0.72)' }}>{dateFmt.day}</span>
+                    <span className="text-[9px] font-inter font-semibold uppercase" style={{ color: 'rgba(245,230,216,0.72)' }}>{dateFmt.month}</span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-cinzel text-sm font-bold line-clamp-1" style={{ color: 'rgba(245,230,216,0.65)' }}>{event.titre}</p>
-                    <p className="text-xs font-inter mt-0.5" style={{ color: 'rgba(245,230,216,0.35)' }}>{event.lieu}</p>
+                    <p className="font-[family-name:var(--font-poppins)] text-sm font-bold line-clamp-1" style={{ color: 'rgba(245,230,216,0.92)' }}>{event.titre}</p>
+                    <p className="text-xs font-inter mt-0.5" style={{ color: 'rgba(245,230,216,0.72)' }}>{event.lieu}</p>
                   </div>
-                  <span className="text-xs font-inter flex-shrink-0" style={{ color: 'rgba(245,230,216,0.35)' }}>Terminé</span>
+                  <span className="text-xs font-inter flex-shrink-0" style={{ color: 'rgba(245,230,216,0.72)' }}>Terminé</span>
                 </button>
               )
             })}
@@ -302,7 +359,7 @@ export default function EvenementsPage() {
           <div className="relative px-8 py-12 md:py-16 flex flex-col md:flex-row items-center justify-between gap-8">
             <div>
               <div className="section-label-dark">Rejoignez la communauté</div>
-              <h2 className="font-cinzel text-2xl md:text-3xl font-black text-white mb-2">Ne manquez aucun événement</h2>
+              <h2 className="font-[family-name:var(--font-poppins)] text-2xl md:text-3xl font-black text-white mb-2">Ne manquez aucun événement</h2>
               <p className="font-inter text-sm max-w-md" style={{ color: 'rgba(245,230,216,0.55)' }}>Créez votre compte gratuitement et recevez des notifications pour chaque rassemblement.</p>
             </div>
             <Link href="/rejoindre" className="btn-gold-cinematic flex-shrink-0" style={{ padding: '16px 32px' }}>
@@ -313,98 +370,78 @@ export default function EvenementsPage() {
       </section>
 
       {/* ── Modale détail premium ── */}
-      <AnimatePresence>
+      <dialog ref={dialogRef} aria-labelledby="event-title"
+        onCancel={() => setSelected(null)}
+        onClick={e => { if (e.target === e.currentTarget) setSelected(null) }}
+        className="m-auto w-[calc(100%-1.5rem)] max-w-3xl rounded-3xl bg-transparent p-0 text-white backdrop:bg-black/80 backdrop:backdrop-blur-sm">
         {selected && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelected(null)}
-            className="fixed inset-0 z-[80] flex items-center justify-center p-4" style={{ background: 'rgba(2,0,8,0.8)', backdropFilter: 'blur(8px)' }}>
-            <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ type: 'spring', damping: 26, stiffness: 320 }} onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl"
+              className="relative flex max-h-[88vh] flex-col overflow-hidden rounded-3xl"
               style={{ background: '#0c0a16', border: '1px solid rgba(212,175,55,0.28)', boxShadow: '0 28px 90px rgba(0,0,0,0.8)' }}>
-              <button onClick={() => setSelected(null)} aria-label="Fermer"
-                className="absolute top-4 right-4 z-20 w-9 h-9 rounded-xl flex items-center justify-center transition-colors"
-                style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', color: 'rgba(245,230,216,0.7)' }}>
-                <X className="w-4 h-4" />
-              </button>
-
-              {selected.image ? (
-                <div className="relative w-full h-52 md:h-64">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={selected.image} alt={selected.titre} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover rounded-t-3xl" />
-                  <div className="absolute inset-0 rounded-t-3xl" style={{ background: 'linear-gradient(0deg, #0c0a16 0%, rgba(12,10,22,0.2) 50%, transparent 100%)' }} />
-                  <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6">
-                    <h2 className="font-cinzel text-xl md:text-2xl font-black text-white leading-tight drop-shadow-lg">{selected.titre}</h2>
+              <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
+                <span className="text-sm font-semibold text-amber-200">{eventTime(selected.startsAt, selected.endsAt, now).status}</span>
+                <button type="button" onClick={() => setSelected(null)} aria-label="Fermer"
+                  className="flex h-11 items-center gap-2 rounded-full border border-amber-200/40 bg-white/10 px-4 text-sm font-semibold hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-amber-200">
+                  Fermer <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </header>
+              <div className="min-h-0 overflow-y-auto overscroll-contain break-words">
+                {selected.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={selected.image} alt={selected.titre} className="aspect-video w-full bg-black/30 object-contain md:max-h-[34vh]" />
+                )}
+                <div className="space-y-4 p-4 sm:p-6">
+                  <h2 id="event-title" className="text-xl font-bold text-white sm:text-2xl font-[family-name:var(--font-poppins)]">{selected.titre}</h2>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {selected.plateforme && <span className="text-[10px] font-inter font-bold px-2.5 py-0.5 rounded-full" style={{ background: 'rgba(212,175,55,0.12)', color: '#D4AF37' }}>{selected.plateforme}</span>}
+                    <span className="text-[10px] font-inter font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"
+                      style={selected.enLigne ? { background: 'rgba(14,165,233,0.15)', color: '#7DD3FC' } : { background: 'rgba(34,197,94,0.15)', color: '#86EFAC' }}>
+                      {selected.enLigne ? <><Video className="w-3 h-3" /> En ligne</> : <><Globe className="w-3 h-3" /> Présentiel</>}
+                    </span>
                   </div>
-                </div>
-              ) : (
-                <div className="relative w-full p-6 md:p-7 rounded-t-3xl overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(212,175,55,0.18) 0%, rgba(75,0,130,0.15) 70%)' }}>
-                  <h2 className="font-cinzel text-xl md:text-2xl font-black text-white leading-tight">{selected.titre}</h2>
-                </div>
-              )}
 
-              <div className="p-5 md:p-6 space-y-5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {selected.plateforme && <span className="text-[10px] font-inter font-bold px-2.5 py-0.5 rounded-full" style={{ background: 'rgba(212,175,55,0.12)', color: '#D4AF37' }}>{selected.plateforme}</span>}
-                  <span className="text-[10px] font-inter font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"
-                    style={selected.enLigne ? { background: 'rgba(14,165,233,0.15)', color: '#7DD3FC' } : { background: 'rgba(34,197,94,0.15)', color: '#86EFAC' }}>
-                    {selected.enLigne ? <><Video className="w-3 h-3" /> En ligne</> : <><Globe className="w-3 h-3" /> Présentiel</>}
-                  </span>
-                </div>
+                  <div className="grid gap-3 rounded-2xl bg-violet-400/10 p-4">
+                    {selected.date && (
+                      <div className="flex items-center gap-2 text-sm text-amber-100">
+                        <CalendarDays className="h-4 w-4 shrink-0" /> <ScheduleDetails event={selected} />
+                      </div>
+                    )}
+                    {selected.lieu && selected.lieu !== '—' && !(selected.enLigne && selected.lieu.trim().toLowerCase() === 'en ligne') && (
+                      <div className="flex items-center gap-2 text-sm text-violet-100">
+                        <MapPin className="w-4 h-4 text-gold flex-shrink-0" /> {selected.lieu}
+                      </div>
+                    )}
+                  </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {selected.date && (
-                    <div className="flex items-center gap-2.5 text-sm font-inter" style={{ color: 'rgba(245,230,216,0.65)' }}>
-                      <CalendarDays className="w-4 h-4 text-gold flex-shrink-0" /> {formatDate(selected.date).full}
+                  {selected.description && (
+                    <p className="text-sm font-inter leading-relaxed whitespace-pre-line pt-4" style={{ color: 'rgba(245,230,216,0.6)', borderTop: '1px solid rgba(255,255,255,0.07)' }}>{selected.description}</p>
+                  )}
+
+                  {eventTime(selected.startsAt, selected.endsAt, now).status !== 'Terminé' && (
+                    <div className="space-y-3 pt-1">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Registration event={selected} />
+                        {waLink(selected.whatsapp) && (
+                          <a href={waLink(selected.whatsapp)!} target="_blank" rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 text-sm px-4 py-3 rounded-full font-inter font-semibold"
+                            style={{ background: 'rgba(34,197,94,0.12)', color: '#86EFAC', border: '1px solid rgba(34,197,94,0.3)' }}>
+                            <MessageCircle className="w-4 h-4" /> WhatsApp
+                          </a>
+                        )}
+                      </div>
                     </div>
                   )}
-                  {selected.heure && (
-                    <div className="flex items-center gap-2.5 text-sm font-inter" style={{ color: 'rgba(245,230,216,0.65)' }}>
-                      <Clock className="w-4 h-4 text-gold flex-shrink-0" /> {selected.heure}{selected.heureFin ? ` – ${selected.heureFin}` : ''}
-                    </div>
-                  )}
-                  <div className="flex items-center gap-2.5 text-sm font-inter" style={{ color: 'rgba(245,230,216,0.65)' }}>
-                    <MapPin className="w-4 h-4 text-gold flex-shrink-0" /> {selected.lieu}
+
+                  <div className="pt-4" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+                    <p className="mb-2 text-sm font-semibold text-violet-100">Partager cet événement</p>
+                    <ShareButtons compact url={shareUrl} title={selected.titre} text={selected.description?.slice(0, 120)} />
                   </div>
-                </div>
-
-                {selected.description && (
-                  <p className="text-sm font-inter leading-relaxed whitespace-pre-line pt-4" style={{ color: 'rgba(245,230,216,0.6)', borderTop: '1px solid rgba(255,255,255,0.07)' }}>{selected.description}</p>
-                )}
-
-                {!selected.estPasse && (
-                  <div className="space-y-3 pt-1">
-                    <div className="flex flex-wrap items-center gap-3">
-                      {selected.ctaHref ? (
-                        <a href={selected.ctaHref} target="_blank" rel="noreferrer" className="btn-gold-cinematic">
-                          {selected.ctaLabel} <ArrowRight className="w-4 h-4" />
-                        </a>
-                      ) : (
-                        <EventRegisterButton
-                          eventId={selected.id}
-                          eventTitre={selected.titre}
-                          eventDate={selected.date ? formatDate(selected.date).full : undefined}
-                          label={selected.ctaLabel}
-                        />
-                      )}
-                      {waLink(selected.whatsapp) && (
-                        <a href={waLink(selected.whatsapp)!} target="_blank" rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm px-4 py-3 rounded-full font-inter font-semibold"
-                          style={{ background: 'rgba(34,197,94,0.12)', color: '#86EFAC', border: '1px solid rgba(34,197,94,0.3)' }}>
-                          <MessageCircle className="w-4 h-4" /> WhatsApp
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                <div className="pt-4" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-                  <ShareButtons url={shareUrl} title={selected.titre} text={selected.description?.slice(0, 120)} />
                 </div>
               </div>
             </motion.div>
-          </motion.div>
         )}
-      </AnimatePresence>
+      </dialog>
     </div>
   )
 }
@@ -424,19 +461,21 @@ function CalendarGrid({
     const map = new Map<number, PublicEvent[]>()
     for (const e of events) {
       if (!e.startsAt) continue
-      if (e.startsAt.getFullYear() === year && e.startsAt.getMonth() === month) {
-        const d = e.startsAt.getDate()
+      const { until } = eventTime(e.startsAt, e.endsAt, 0)
+      for (let d = 1; d <= daysInMonth; d++) {
+        const day = Date.UTC(year, month, d)
+        if (+e.startsAt >= day + 86400000 || until <= day) continue
         if (!map.has(d)) map.set(d, [])
         map.get(d)!.push(e)
       }
     }
     return map
-  }, [events, year, month])
+  }, [events, year, month, daysInMonth])
 
   const monthEvents = useMemo(
-    () => events.filter((e) => e.startsAt && e.startsAt.getFullYear() === year && e.startsAt.getMonth() === month)
+    () => Array.from(new Set(Array.from(eventsByDay.values()).flat()))
       .sort((a, b) => (a.startsAt!.getTime()) - (b.startsAt!.getTime())),
-    [events, year, month],
+    [eventsByDay],
   )
 
   const shift = (delta: number) => { const d = new Date(monthCursor); d.setMonth(d.getMonth() + delta); setMonthCursor(d) }
@@ -445,7 +484,7 @@ function CalendarGrid({
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card-cinematic p-6">
       <div className="flex items-center justify-between mb-6">
         <button onClick={() => shift(-1)} className="p-2 rounded-xl transition-colors" style={{ color: 'rgba(245,230,216,0.5)' }}><ChevronLeft className="w-5 h-5" /></button>
-        <h2 className="font-cinzel text-lg font-bold text-white">{MONTHS[month]} {year}</h2>
+        <h2 className="font-[family-name:var(--font-poppins)] text-lg font-bold text-white">{MONTHS[month]} {year}</h2>
         <button onClick={() => shift(1)} className="p-2 rounded-xl transition-colors" style={{ color: 'rgba(245,230,216,0.5)' }}><ChevronRight className="w-5 h-5" /></button>
       </div>
 
