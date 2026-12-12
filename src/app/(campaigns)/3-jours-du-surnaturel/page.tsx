@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import styles from './surnaturel.module.css'
-import { Countdown, Commitments, ScrollMotion } from './CampaignInteractions'
+import { Countdown, Commitments, ScrollMotion, BackToTop } from './CampaignInteractions'
 
 export const metadata: Metadata = {
   title: 'Les 3 Jours du Surnaturel — À la rencontre du Dieu des prodiges',
@@ -49,6 +49,7 @@ export default function SurnaturelPage() {
   return (
     <main id="main-content" tabIndex={-1} className={styles.page} data-surnaturel-motion="r2.1">
       <ScrollMotion/>
+      <BackToTop/>
       <MobileRegistration enabled={campaignRegistrationEnabled(process.env)}/>
       <header className={styles.hero}>
         <div className={styles.aurora} aria-hidden="true" />

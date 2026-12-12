@@ -1144,3 +1144,81 @@
   .page .programConversion .button{width:100%;max-width:370px}
 }
 /* END SURNATUREL R8 CONVERSION */
+
+/* BEGIN SURNATUREL R44 HERO PREMIUM */
+/* Use existing, self-hosted Poppins weights. No external font or layout change. */
+.hero .campaignTheme {
+  font-family: var(--font-poppins), var(--font-inter), Arial, sans-serif;
+  font-size: clamp(38px, min(7.1vw, 14vh), 122px);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.05;
+  text-wrap: initial;
+  animation: none;
+}
+.hero .campaignTheme .themeLine {
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: inherit;
+  white-space: normal;
+  animation: r44TitleReveal .85s .08s both cubic-bezier(.16,1,.3,1);
+}
+.hero .campaignTheme .themeLine:nth-of-type(2) { animation-delay: .23s; }
+.hero .campaignTheme .themeProdiges {
+  font-weight: 900;
+  font-size: 1.38em;
+  line-height: 1.03;
+  letter-spacing: -.025em;
+  padding-bottom: .10em;
+  white-space: normal;
+  overflow-wrap: break-word;
+  background-image: linear-gradient(112deg,#d6ad69 0%,#f7dfaa 35%,#fff8db 49%,#efce88 65%,#c69a55 100%);
+  background-size: 200% 100%;
+  animation: r44TitleReveal 1.05s .38s both cubic-bezier(.16,1,.3,1), r44GoldSweep 3.4s 1.5s ease-in-out both;
+}
+@supports (font-size: 1cqi) {
+  .hero .campaignTheme { font-size: min(12.4cqi, 14vh, 122px); }
+}
+@keyframes r44TitleReveal {
+  from { opacity: 0; transform: translateY(24px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes r44GoldSweep {
+  from { background-position: 100% 50%; }
+  to { background-position: 0% 50%; }
+}
+.page .backToTop {
+  position: fixed;
+  right: clamp(16px, 3vw, 34px);
+  bottom: 28px;
+  z-index: 35;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #e2c38a;
+  border-radius: 50%;
+  background: #151922;
+  color: #f4d28d;
+  box-shadow: 0 7px 22px rgba(0,0,0,.3);
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+  animation: r44TitleReveal .25s both;
+}
+.page .backToTop svg { width: 23px; height: 23px; }
+.page .backToTop:hover { background: #f4d28d; color: #151922; transform: translateY(-3px); }
+.page .backToTop:focus-visible { outline: 3px solid #fff2cb; outline-offset: 4px; }
+@media(max-width:850px) {
+  .hero .campaignTheme { font-size: clamp(32px, 8.4vw, 78px); }
+}
+@media(max-width:480px) {
+  .hero .campaignTheme { font-size: clamp(26px, 8.8vw, 43px); line-height: 1.09; }
+  .hero .campaignTheme .themeProdiges { font-size: 1.35em; }
+}
+@media(max-width:680px) {
+  .page .backToTop { bottom: calc(88px + env(safe-area-inset-bottom,0px)); right: 16px; width: 48px; height: 48px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hero .campaignTheme, .hero .campaignTheme span, .page .backToTop { animation: none !important; transform: none !important; opacity: 1 !important; }
+}
+/* END SURNATUREL R44 HERO PREMIUM */

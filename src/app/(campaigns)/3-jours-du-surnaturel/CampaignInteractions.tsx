@@ -118,3 +118,32 @@ export function ScrollMotion() {
   }, [])
   return null
 }
+
+// R44: campaign-only navigation, independent of registration availability.
+export function BackToTop() {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      setVisible(window.scrollY > Math.min(window.innerHeight * 0.65, 520))
+    }
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [])
+  if (!visible) return null
+  return <button type="button" className={styles.backToTop} aria-label="Retour en haut de la page" title="Retour en haut" data-r44-back-to-top="true" onClick={() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById('main-content')?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+  }}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+  </button>
+}
