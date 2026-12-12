@@ -12,6 +12,18 @@ export const metadata: Metadata = {
   title: 'Les 3 Jours du Surnaturel — À la rencontre du Dieu des prodiges',
   description: 'À la rencontre du Dieu des prodiges (Psaume 77:15). Du 28 au 30 décembre 2026, trois jours de jeûne, de prière et de consécration. En ligne, à 19h30 GMT, avec le Révérend Doxa Salomon.',
   alternates: { canonical: '/3-jours-du-surnaturel' },
+  openGraph: {
+    title: 'Les 3 Jours du Surnaturel — À la rencontre du Dieu des prodiges',
+    description: '28, 29 et 30 décembre 2026 · 19h30 GMT · 100 % en ligne · Participation gratuite. Inscris-toi !',
+    url: 'https://citadelle.chapelleduroyaume.org/3-jours-du-surnaturel',
+    siteName: 'Citadelle', locale: 'fr_FR', type: 'website',
+    images: [{ url: 'https://citadelle.chapelleduroyaume.org/images/surnaturel/partage-officiel-2026-r45.jpg', width: 1920, height: 1080, type: 'image/jpeg', alt: 'Affiche officielle des 3 Jours du Surnaturel' }],
+  },
+  twitter: {
+    card: 'summary_large_image', title: 'Les 3 Jours du Surnaturel',
+    description: 'À la rencontre du Dieu des prodiges · 28–30 décembre 2026 · 19h30 GMT · Gratuit',
+    images: ['https://citadelle.chapelleduroyaume.org/images/surnaturel/partage-officiel-2026-r45.jpg'],
+  },
   robots: { index: false, follow: false },
 }
 export const dynamic = 'force-dynamic'

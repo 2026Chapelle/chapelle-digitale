@@ -32,8 +32,10 @@ export function MobileRegistration({ enabled }: { enabled: boolean }) {
   </aside>
 }
 
+export const CAMPAIGN_SHARE_TEXT = '🔥 AVANT DE FRANCHIR 2027, RENCONTRE DIEU !\n\nJe t’invite aux 3 Jours du Surnaturel, un temps de jeûne, de prière et de visitation divine.\n\n28, 29 et 30 décembre 2026 · 19h30 GMT\n100 % en ligne · Participation gratuite\n\nInscris-toi :\nhttps://citadelle.chapelleduroyaume.org/3-jours-du-surnaturel?utm_source=whatsapp&utm_medium=social&utm_campaign=surnaturel-2026&utm_content=invitation\n\nInvite aussi une personne à vivre ce rendez-vous avec Dieu.'
+
 export function ConfirmationActions({ hasGuide, localRecipe }: { hasGuide: boolean; localRecipe: boolean }) {
-  const shareText = 'Je t’invite aux 3 Jours du Surnaturel : À la rencontre du Dieu des prodiges. Du 28 au 30 décembre 2026, à 19h30 GMT. Participation gratuite. https://citadelle.chapelleduroyaume.org/3-jours-du-surnaturel?utm_source=whatsapp&utm_medium=social&utm_campaign=surnaturel-2026&utm_content=invitation'
+  const shareText = CAMPAIGN_SHARE_TEXT
   return <div className={styles.confirmationActions} data-r8-confirmation="true">
     <p><strong>28, 29 et 30 décembre · 19h30 GMT</strong><br/>Prépare ton cœur pour ces trois soirées.</p>
     {hasGuide && <a href="/images/surnaturel/guide-consecration.pdf" download data-track="surnaturel_activation" data-track-label="guide">Télécharger mon guide de consécration ↓</a>}

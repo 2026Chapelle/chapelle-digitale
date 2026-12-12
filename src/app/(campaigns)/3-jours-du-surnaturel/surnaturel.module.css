@@ -1222,3 +1222,62 @@
   .hero .campaignTheme, .hero .campaignTheme span, .page .backToTop { animation: none !important; transform: none !important; opacity: 1 !important; }
 }
 /* END SURNATUREL R44 HERO PREMIUM */
+
+/* BEGIN SURNATUREL R45 CONFIRMATION */
+.page .regForm input:not([type=checkbox]){color:#211c15;background:#fffdf8;color-scheme:light;caret-color:#211c15}
+.page .regForm input:not([type=checkbox]):-webkit-autofill{-webkit-text-fill-color:#211c15!important;box-shadow:0 0 0 1000px #fffdf8 inset!important;caret-color:#211c15}
+.page .regForm .phoneHelp{font-size:12px;color:#645747;line-height:1.5;margin:6px 0 12px}
+.page .regForm .confirmationDialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);max-width:calc(100vw - 28px);overflow:auto;overscroll-behavior:contain;padding:clamp(24px,5vw,44px);border:1px solid #d4b579;border-radius:24px;background:radial-gradient(ellipse at 50% 0,#344352 0,transparent 65%),#0c1422;color:#f9f2e3;text-align:center;box-shadow:0 28px 100px #0009;animation:r45Dialog .65s cubic-bezier(.16,1,.3,1) both}
+.page .regForm .confirmationDialog::backdrop{background:#040711ba;backdrop-filter:blur(7px)}
+.page .regForm .confirmationDialog .confirmationClose{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid #d4b57955;background:#111b2b;color:#f6dfad;display:grid;place-items:center;font-size:26px;line-height:1;box-shadow:none;margin:0}
+.page .regForm .confirmationSeal{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 18px;color:#f4d28d;border-radius:50%;background:#d7b76a19;box-shadow:0 0 40px #f2c87833;animation:r45Seal .8s .12s both cubic-bezier(.16,1,.3,1)}
+.page .regForm .confirmationSeal svg{width:54px;height:54px}
+.page .regForm .confirmationSeal path{stroke-dasharray:40;stroke-dashoffset:0;animation:r45Check .65s .3s both ease-out}
+.page .regForm .confirmationDialog .confirmationEyebrow{font-size:10px;letter-spacing:.18em;font-weight:750;color:#e5c58b;margin:0 0 12px}
+.page .regForm .confirmationDialog h3{font-family:var(--font-poppins),Arial,sans-serif;color:#fff8e9;font-size:clamp(25px,5vw,39px);font-weight:800;line-height:1.16;letter-spacing:-.035em;margin:0 0 14px;overflow-wrap:anywhere;animation:r45Rise .65s .12s both}
+.page .regForm .confirmationDialog h3 span{display:inline-block;color:#f2d29a;font-size:.77em}
+.page .regForm .confirmationDialog p{color:#e5dfd5;font-size:14px;line-height:1.6;margin:12px 0}
+.page .regForm .confirmationDate{display:grid;gap:4px;padding:14px 8px;border-block:1px solid #e9c98d33;margin:20px 0;color:#f8e5c1;font-size:15px;animation:r45Rise .65s .22s both}
+.page .regForm .confirmationDate span{font-size:12px;color:#e1d4c0}
+.page .regForm .confirmationPrimary,.page .regForm .confirmationGuide{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;text-decoration:none;padding:12px;border-radius:10px;font-size:15px;font-weight:800;line-height:1.3}
+.page .regForm .confirmationPrimary{background:linear-gradient(110deg,#fff0ba,#d5ad67);color:#21170d;box-shadow:0 8px 30px #d5ad672c;animation:r45Rise .65s .32s both}
+.page .regForm .confirmationGuide{color:#f5d79a;border:1px solid #d4b57988;font-size:13px;background:transparent}
+.page .regForm .confirmationDialog .confirmationHint{font-size:12px;color:#c8c5bd;line-height:1.5;margin:10px 0 14px}
+.page .regForm .confirmationDialog :focus-visible{outline:3px solid #f6d692;outline-offset:3px}
+@keyframes r45Dialog{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes r45Seal{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@keyframes r45Check{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes r45Rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.page .regForm .confirmationDialog{padding:24px 18px;border-radius:18px}.page .regForm .confirmationSeal{width:58px;height:58px;margin-bottom:12px}.page .regForm .confirmationSeal svg{width:44px;height:44px}.page .regForm .confirmationDate{margin:14px 0}}
+@media(prefers-reduced-motion:reduce){.page .regForm .confirmationDialog,.page .regForm .confirmationDialog *{animation:none!important;transform:none!important;opacity:1!important}}
+/* END SURNATUREL R45 CONFIRMATION */
+
+/* BEGIN R45-R2 OFFICIAL POSTER AND CONFIRMATION */
+.page .regForm .confirmationDialog{width:min(1120px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:12px;background:linear-gradient(125deg,#142841,#0c1422 45%,#c1a16b);border:1px solid #e4c27f;box-shadow:0 24px 100px #000b,0 0 38px #d7ad5d30;text-align:left;overflow:auto}
+.page .regForm .confirmationDialog::backdrop{animation:r45Backdrop .45s ease-out both}
+.page .regForm .confirmationLayout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px;align-items:stretch}
+.page .regForm .confirmationPoster{display:flex;align-items:center;justify-content:center;background:#061630;border-radius:16px;overflow:hidden;animation:r45Poster .8s .1s both cubic-bezier(.16,1,.3,1)}
+.page .regForm .confirmationPoster img{display:block;width:100%;height:auto;max-height:calc(100dvh - 60px);object-fit:contain}
+.page .regForm .confirmationPanel{min-width:0;background:linear-gradient(150deg,#fffdf5,#f5e8d0);border-radius:16px;padding:clamp(22px,3vw,38px);color:#231d16;animation:r45Rise .75s .16s both}
+.page .regForm .confirmationDialog .confirmationClose{z-index:2;top:18px;right:18px;background:#101b2a;border-color:#e2c080;color:#fff5df}
+.page .regForm .confirmationDialog .confirmationEyebrow{color:#85602c;max-width:85%;margin-top:2px}
+.page .regForm .confirmationDialog h3{color:#231d16;font-size:clamp(24px,2.9vw,39px);line-height:1.14;margin:14px 0}
+.page .regForm .confirmationDialog h3 span{color:#77501c;font-size:.77em}
+.page .regForm .confirmationSuccess{display:flex;align-items:center;gap:12px;background:#e9efdc;border:1px solid #8b9f74;padding:12px;border-radius:12px}
+.page .regForm .confirmationSuccess .confirmationSeal{flex:0 0 48px;width:48px;height:48px;margin:0;color:#39612d;background:#d7e7c5;box-shadow:none}
+.page .regForm .confirmationSuccess .confirmationSeal svg{width:42px;height:42px}
+.page .regForm .confirmationDialog .confirmationSuccess p{margin:0;font-size:13px;color:#283c23;line-height:1.45}
+.page .regForm .confirmationDate{color:#2e2416;text-align:left;margin:16px 0;padding:12px 0;border-color:#a3875b55}
+.page .regForm .confirmationDate span{color:#64543d}
+.page .regForm .confirmationLinks{display:grid;gap:8px;animation:r45Rise .65s .3s both}
+.page .regForm .confirmationPrimary,.page .regForm .confirmationGuide,.page .regForm .confirmationShare{justify-content:space-between;text-align:left;min-height:44px;margin:0;box-shadow:none;white-space:normal;overflow-wrap:anywhere}
+.page .regForm .confirmationPrimary{background:linear-gradient(105deg,#152237,#0b1422);color:#f5d99e;border:1px solid #c7a56b}
+.page .regForm .confirmationGuide,.page .regForm .confirmationShare{background:#fffaf0;color:#352713;border:1px solid #ac9368;font-size:13px;font-weight:750;border-radius:10px;padding:11px 14px;text-decoration:none}
+.page .regForm .confirmationPosterLink{color:#634717;font-size:12px;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
+.page .regForm .confirmationDialog .confirmationHint{color:#594c3a;font-size:12px;margin:12px 0 0}
+.page .regForm .confirmationDialog :focus-visible{outline:3px solid #956528;outline-offset:3px}
+@keyframes r45Backdrop{from{opacity:0}to{opacity:1}}
+@keyframes r45Poster{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@media(max-width:740px){.page .regForm .confirmationDialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:8px;border-radius:18px}.page .regForm .confirmationLayout{grid-template-columns:minmax(0,1fr);gap:8px}.page .regForm .confirmationPoster img{width:auto;max-width:100%;max-height:170px}.page .regForm .confirmationPoster{min-height:0}.page .regForm .confirmationPanel{padding:18px 14px}.page .regForm .confirmationDialog .confirmationClose{top:12px;right:12px}.page .regForm .confirmationDialog h3{font-size:25px}.page .regForm .confirmationSuccess{padding:9px;gap:8px}.page .regForm .confirmationSuccess .confirmationSeal{flex-basis:38px;width:38px;height:38px}.page .regForm .confirmationSuccess .confirmationSeal svg{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.page .regForm .confirmationDialog::backdrop,.page .regForm .confirmationDialog,.page .regForm .confirmationDialog *{animation:none!important;transform:none!important;opacity:1!important}}
+/* END R45-R2 */
