@@ -1,4 +1,5 @@
 import { RegistrationForm } from './RegistrationForm'
+import { MobileRegistration } from './ConversionActions'
 import { campaignMode, campaignRegistrationEnabled } from '@/lib/surnaturel/campaign-release'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -8,17 +9,17 @@ import styles from './surnaturel.module.css'
 import { Countdown, Commitments, ScrollMotion } from './CampaignInteractions'
 
 export const metadata: Metadata = {
-  title: 'Les 3 Jours du Surnaturel',
-  description: 'Du 28 au 30 décembre 2026, trois jours de jeûne, de prière et de consécration. En ligne, à 19h30 GMT, avec le Révérend Doxa Salomon.',
+  title: 'Les 3 Jours du Surnaturel — À la rencontre du Dieu des prodiges',
+  description: 'À la rencontre du Dieu des prodiges (Psaume 77:15). Du 28 au 30 décembre 2026, trois jours de jeûne, de prière et de consécration. En ligne, à 19h30 GMT, avec le Révérend Doxa Salomon.',
   alternates: { canonical: '/3-jours-du-surnaturel' },
   robots: { index: false, follow: false },
 }
 export const dynamic = 'force-dynamic'
 
 const days = [
-  { date: '28 décembre', day: '01', title: 'Fermer les portes de l’ancienne saison', theme: 'Consécration et purification', scripture: 'Ésaïe 43:18-19 · Josué 3:5', description: 'Faire son bilan devant Dieu, pardonner et déposer les poids du passé.' },
-  { date: '29 décembre', day: '02', title: 'Renverse les obstacles devant toi', theme: 'Combat spirituel et foi', scripture: 'Zacharie 4:6-7 · 2 Corinthiens 10:4-5', description: 'Renouveler sa foi et prier face à ce qui entrave notre marche avec Dieu.' },
-  { date: '30 décembre', day: '03', title: 'Entre dans ta nouvelle saison', theme: 'Visitation et déclarations prophétiques', scripture: 'Apocalypse 3:8 · Josué 1:9', description: 'Consacrer 2027 à Dieu, lui présenter ses projets et renouveler son engagement.' },
+  { date: '28 décembre', day: '01', title: 'Se préparer à rencontrer le Dieu des prodiges', theme: 'Consécration et purification', scripture: 'Ésaïe 43:18-19 · Josué 3:5', description: 'Faire son bilan devant Dieu, pardonner et déposer les poids du passé.' },
+  { date: '29 décembre', day: '02', title: 'Quand le Dieu des prodiges renverse les impossibilités', theme: 'Combat spirituel et foi', scripture: 'Zacharie 4:6-7 · 2 Corinthiens 10:4-5', description: 'Renouveler sa foi et prier face à ce qui entrave notre marche avec Dieu.' },
+  { date: '30 décembre', day: '03', title: 'Une visitation divine pour une nouvelle saison', theme: 'Visitation et déclarations prophétiques', scripture: 'Apocalypse 3:8 · Josué 1:9', description: 'Consacrer 2027 à Dieu, lui présenter ses projets et renouveler son engagement.' },
 ]
 const faqs = [
   ['La participation est-elle payante ?', 'Non, la participation est entièrement gratuite.'],
@@ -48,23 +49,29 @@ export default function SurnaturelPage() {
   return (
     <main id="main-content" tabIndex={-1} className={styles.page} data-surnaturel-motion="r2.1">
       <ScrollMotion/>
+      <MobileRegistration enabled={campaignRegistrationEnabled(process.env)}/>
       <header className={styles.hero}>
         <div className={styles.aurora} aria-hidden="true" />
+          <div className={styles.campaignTicker} data-surnaturel-ticker="r7f2" role="group" aria-label="Informations sur le programme">
+            <input type="checkbox" id="surnaturel-ticker-pause" className={styles.tickerPause} aria-label="Mettre en pause le défilement"/>
+            <label htmlFor="surnaturel-ticker-pause" className={styles.tickerControl} title="Pause / reprise du défilement"><span aria-hidden="true">Ⅱ</span><span aria-hidden="true">▶</span></label>
+            <div className={styles.tickerViewport}>
+              <div className={styles.tickerTrack}>
+                {[0, 1].map(copy => <div key={copy} className={styles.tickerGroup} aria-hidden={copy === 1 ? true : undefined}>
+                  {['3 SOIRÉES', '100 % EN LIGNE', 'GRATUIT', 'GRANDE RETRAITE SPIRITUELLE DE FIN D’ANNÉE'].map(item => <span key={item}><b aria-hidden="true">◆</b>{item}</span>)}
+                </div>)}
+              </div>
+            </div>
+          </div>
         <div className={styles.wrap}>
-          <nav className={styles.nav} aria-label="Navigation de campagne">
-            <a href="/" className={styles.brand}><span className={styles.mark} aria-hidden="true">C</span><span>La Chapelle<br/>Citadelle</span></a>
-            <a href="#programme" className={styles.navLink}>Le programme ↓</a>
-          </nav>
           <div className={styles.grid}>
             <div className={styles.enter}>
               <p className={styles.kicker}><span className={styles.dot} aria-hidden="true"/>28 · 29 · 30 décembre 2026</p>
-              <h1 className={styles.headline}><span className={styles.titleFirst}>Les 3 Jours du</span>{" "}<span className={styles.titleGold}>Surnaturel</span></h1>
-              <p className={styles.lead}>Avant de franchir 2027, rencontre Dieu.</p>
-              <p className={styles.description}>Trois jours de jeûne, de consécration, de prière et de visitation divine.</p>
+              <h1 className={styles.campaignTheme}><span className={styles.themeLine}>À la rencontre</span>{" "}<span className={styles.themeLine}>du Dieu des</span>{" "}<span className={styles.themeProdiges}>prodiges</span></h1>
+              <p className={styles.themeScripture}>« Tu es le Dieu qui fait des prodiges. » <cite>Psaume 77:15</cite></p>
 
 
-              <div className={styles.actions}><a href="#inscription" className={styles.button}>Participer gratuitement <span aria-hidden="true">↗</span></a><a href="#programme" className={styles.secondary}>Découvrir les 3 jours</a></div>
-              <p className={styles.note}>100 % en ligne · Heure d’Abidjan · Participation gratuite</p>
+              <div className={styles.actions}><a href="#inscription" className={styles.button} data-track="surnaturel_cta" data-track-label="hero">Participer gratuitement <span aria-hidden="true">↗</span></a><a href="#programme" className={styles.secondary}>Découvrir les 3 jours</a></div>
             </div>
             <figure className={styles.portalVisual}>
               <svg viewBox="0 0 500 530" className={styles.portalScene} aria-hidden="true" focusable="false">
@@ -93,7 +100,18 @@ export default function SurnaturelPage() {
         </div>
       </header>
 
-<section id="compte-a-rebours" className={styles.countSection} aria-labelledby="countdown-heading">
+      <section className={styles.cinematicTransition} data-surnaturel-transition="r7f4" aria-labelledby="cinematic-heading">
+        <div className={styles.wrap}>
+          <div className={styles.cinematicInner}>
+            <p className={styles.cinematicEyebrow}><span aria-hidden="true">◆</span> UNE NOUVELLE SAISON <span aria-hidden="true">◆</span></p>
+            <h2 id="cinematic-heading" className={styles.cinematicTitle}>Avant de franchir 2027,<br/><span>rencontre Dieu.</span></h2>
+            <div className={styles.cinematicRule} aria-hidden="true"/>
+            <p className={styles.cinematicConcept}>Les 3 Jours du Surnaturel <span>· Édition 2026</span></p>
+            <p className={styles.cinematicCopy}>Trois jours de jeûne, de consécration, de prière et de visitation divine.</p>
+          </div>
+        </div>
+      </section>
+      <section id="compte-a-rebours" className={styles.countSection} aria-labelledby="countdown-heading">
         <div className={styles.wrap}>
           <div className={styles.countIntro}>
             <div>
@@ -131,8 +149,8 @@ export default function SurnaturelPage() {
       </section>
       <section className={styles.paper+' '+styles.section}>
         <div className={styles.wrap+' '+styles.split+' '+styles.reveal}>
-          <div><p className={styles.kicker}>La révélation biblique</p><h2>La consécration précède le surnaturel.</h2><p className={styles.copy}>Avant la traversée du Jourdain, Josué demande au peuple de se sanctifier. Le franchissement s’accompagne d’une préparation spirituelle.</p><p className={styles.copy}>Ces trois jours sont une invitation à chercher Dieu, à lui confier tes projets et à renouveler ton engagement à sa suite.</p></div>
-          <blockquote className={styles.glass+' '+styles.quote}>« Sanctifiez-vous, car demain l’Éternel fera des prodiges au milieu de vous. »<cite>Josué 3:5</cite></blockquote>
+          <div><p className={styles.kicker}>La révélation biblique</p><h2>À la rencontre du Dieu qui fait des prodiges.</h2><p className={styles.copy}>Avant la traversée du Jourdain, Josué demande au peuple de se sanctifier. Le franchissement s’accompagne d’une préparation spirituelle.</p><p className={styles.copy}>Ces trois jours sont une invitation à chercher Dieu, à lui confier tes projets et à renouveler ton engagement à sa suite.</p></div>
+          <blockquote className={styles.glass+' '+styles.quote}>« Tu es le Dieu qui fait des prodiges; tu as manifesté parmi les peuples ta puissance. »<cite>Psaume 77:15</cite></blockquote>
         </div>
       </section>
       <section className={styles.bilan+' '+styles.section}>
@@ -143,15 +161,16 @@ export default function SurnaturelPage() {
       </section>
       <section id="programme" className={styles.section + ' ' + styles.program}>
         <div className={styles.wrap}>
-          <div className={styles.reveal}><p className={styles.kicker}>Le programme · 28 – 30 décembre</p><h2>Trois jours.<br/>Trois étapes spirituelles.</h2><p className={styles.copy}>Fermer. Renverser. Entrer. Un parcours de prière et de consécration.</p></div>
+          <div className={styles.reveal}><p className={styles.kicker}>Le programme · 28 – 30 décembre</p><h2>Trois jours.<br/>Trois étapes spirituelles.</h2><p className={styles.copy}>Se consacrer. Croire. Accueillir une visitation divine. Trois soirées à la rencontre du Dieu des prodiges.</p></div>
           <div className={styles.cards}>
             {days.map(d => <article key={d.day} className={styles.glass+' '+styles.day+' '+styles.reveal}><span className={styles.dayNumber}>{d.day}</span><div><p className={styles.date}>{d.date} · 19h30 GMT</p><h3>{d.title}</h3><p className={styles.theme}>{d.theme}</p><p className={styles.dayCopy}>{d.description}</p><p className={styles.scripture}>{d.scripture}</p></div></article>)}
           </div>
+        <div className={styles.programConversion} data-r8-program="true"><p>Prends ce rendez-vous avec Dieu.</p><a href="#inscription" className={styles.button} data-track="surnaturel_cta" data-track-label="programme">Je participe gratuitement ↗</a><small>100 % en ligne · Aucun compte à créer</small></div>
         </div>
       </section>
       <section className={styles.paper+' '+styles.section}>
         <div className={styles.wrap+' '+styles.split+' '+styles.reveal}>
-          <div><p className={styles.kicker}>Ta décision</p><h2>Ne viens pas seulement écouter. Prends un engagement.</h2><p className={styles.copy}>Tu peux dès maintenant choisir les dispositions avec lesquelles tu souhaites vivre ces trois jours. Ce bilan est libre et personnel, il n’est pas une condition de participation.</p><a href="#inscription" className={styles.button} style={{marginTop:24}}>Je réserve ce temps avec Dieu ↗</a></div>
+          <div><p className={styles.kicker}>Ta décision</p><h2>Ne viens pas seulement écouter. Prends un engagement.</h2><p className={styles.copy}>Tu peux dès maintenant choisir les dispositions avec lesquelles tu souhaites vivre ces trois jours. Ce bilan est libre et personnel, il n’est pas une condition de participation.</p><a href="#inscription" className={styles.button} style={{marginTop:24}} data-track="surnaturel_cta" data-track-label="commitment">Je réserve ce temps avec Dieu ↗</a></div>
           <Commitments/>
         </div>
       </section>
@@ -168,10 +187,26 @@ export default function SurnaturelPage() {
           </div>
         </div>
       </section>
+      <section className={styles.participationBand} data-surnaturel-participation="r7f3" aria-labelledby="participation-heading">
+        <div className={styles.wrap}>
+          <div className={styles.participationInner+' '+styles.reveal}>
+            <h2 id="participation-heading" className={styles.participationHeading}>Un rendez-vous accessible à tous</h2>
+            <dl className={styles.participationFacts}>
+              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg><dt>Participation</dt><dd>Gratuit</dd></div>
+              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><dt>100 % en ligne</dt><dd>3 soirées</dd></div>
+              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><dt>Objectif de participation</dt><dd>500 places</dd></div>
+            </dl>
+            <div className={styles.participationAccess}>
+              <div className={styles.participationDevices} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 19h4"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="4" y="4" width="16" height="12" rx="1"/><path d="m4 16-2 4h20l-2-4"/></svg></div>
+              <p>Tu suis depuis n’importe où, avec ton téléphone ou ton ordinateur.</p>
+            </div>
+          </div>
+        </div>
+      </section>
       <section id="inscription" className={styles.section+' '+styles.reg}>
         <div className={styles.wrap+' '+styles.split}>
           <div><p className={styles.kicker}>Participation gratuite · 100 % en ligne</p><h2 className={styles.regHeadline}>Trois jours.<br/>Une consécration.<br/>Une nouvelle saison.</h2><p className={styles.copy}>28, 29 et 30 décembre 2026 · 19h30 GMT. Où que tu sois, prends ce rendez-vous avec Dieu.</p></div>
-          <RegistrationForm enabled={campaignRegistrationEnabled(process.env)} localRecipe={campaignMode(process.env) === 'local'}/>
+          <RegistrationForm enabled={campaignRegistrationEnabled(process.env)} localRecipe={campaignMode(process.env) === 'local'} hasGuide={hasGuide}/>
         </div>
       </section>
       <section className={styles.wrap+' '+styles.section}><div className={styles.faq}>

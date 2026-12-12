@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Citadelle//Surnaturel 2026//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:surnaturel-2026-12-28@citadelle.chapelleduroyaume.org
+DTSTAMP:20261212T000000Z
+DTSTART:20261228T193000Z
+SUMMARY:Les 3 Jours du Surnaturel - Soirée 1
+DESCRIPTION:À la rencontre du Dieu des prodiges. Direct à 19h30 GMT.
+LOCATION:En ligne
+END:VEVENT
+BEGIN:VEVENT
+UID:surnaturel-2026-12-29@citadelle.chapelleduroyaume.org
+DTSTAMP:20261212T000000Z
+DTSTART:20261229T193000Z
+SUMMARY:Les 3 Jours du Surnaturel - Soirée 2
+DESCRIPTION:À la rencontre du Dieu des prodiges. Direct à 19h30 GMT.
+LOCATION:En ligne
+END:VEVENT
+BEGIN:VEVENT
+UID:surnaturel-2026-12-30@citadelle.chapelleduroyaume.org
+DTSTAMP:20261212T000000Z
+DTSTART:20261230T193000Z
+SUMMARY:Les 3 Jours du Surnaturel - Soirée 3
+DESCRIPTION:À la rencontre du Dieu des prodiges. Direct à 19h30 GMT.
+LOCATION:En ligne
+END:VEVENT
+END:VCALENDAR

@@ -1,7 +1,8 @@
 'use client'
 import { useState, type FormEvent } from 'react'
 import styles from './surnaturel.module.css'
-export function RegistrationForm({ enabled, localRecipe = false }: {enabled:boolean; localRecipe?:boolean}) {
+import { ConfirmationActions } from './ConversionActions'
+export function RegistrationForm({ enabled, localRecipe = false, hasGuide = false }: {enabled:boolean; localRecipe?:boolean; hasGuide?:boolean}) {
   const [pending,setPending] = useState(false)
   const [result,setResult] = useState<{ok:boolean;message:string}|null>(null)
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -18,7 +19,8 @@ export function RegistrationForm({ enabled, localRecipe = false }: {enabled:bool
   }
   return <div className={styles.regForm} data-registration-r3="true">
     <h3>Je confirme ma participation.</h3>
-    {result?.ok ? <div role="status" className={styles.status}><strong>Demande prise en compte.</strong><p>{result.message}</p><p>Aucun message WhatsApp n’a été envoyé à ce stade.</p></div> : <form onSubmit={submit}>
+    {result?.ok ? <div><div role="status" className={styles.status}><strong>Ton inscription est confirmée !</strong><p>{result.message}</p></div><ConfirmationActions hasGuide={hasGuide} localRecipe={localRecipe}/></div> : <form onSubmit={submit}>
+      <ul className={styles.registrationTrust}><li>Participation entièrement gratuite.</li><li>Aucun compte à créer.</li><li>Ton numéro sert à organiser ta participation et à transmettre les informations du programme.</li></ul>
       <fieldset disabled={!enabled || pending} aria-label="Inscription au programme">
         <label htmlFor="campaign-name">Nom et prénom</label><input id="campaign-name" name="name" autoComplete="name" required minLength={2} maxLength={100} placeholder="Ton nom complet"/>
         <label htmlFor="campaign-phone">Numéro WhatsApp (indicatif international)</label><input id="campaign-phone" name="phone" type="tel" autoComplete="tel" required maxLength={32} placeholder="+225 …"/>

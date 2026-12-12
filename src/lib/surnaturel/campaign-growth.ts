@@ -11,7 +11,7 @@ export const CHANNELS = [
 export const CONTENTS = ['annonce', 'invitation', 'rappel', 'jour-1', 'jour-2', 'jour-3'] as const
 export type ChannelId = typeof CHANNELS[number]['id']
 export type ContentId = typeof CONTENTS[number]
-export type GrowthSnapshot = { total: number; channels: {id: string; count: number}[]; capturedAt: string }
+export type GrowthSnapshot = { total: number; channels: {id: string; count: number}[]; capturedAt: string; conversion?: {entrySessions:number|null; registrations:number|null; ctaClicks:number|null; activationClicks:number|null} }
 export function campaignLink(scope: 'local'|'public', channel: string, content: string): string {
   if (scope !== 'local' && scope !== 'public') throw new Error('Invalid scope')
   const c = CHANNELS.find(x => x.id === channel)
