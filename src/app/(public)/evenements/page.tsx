@@ -389,7 +389,7 @@ export default function EvenementsPage() {
               <div className="min-h-0 overflow-y-auto overscroll-contain break-words">
                 {selected.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={selected.image} alt={selected.titre} className="aspect-video w-full bg-black/30 object-contain md:max-h-[34vh]" />
+                  <img src={selected.image} alt={selected.titre} className="block w-full h-auto" />
                 )}
                 <div className="space-y-4 p-4 sm:p-6">
                   <h2 id="event-title" className="text-xl font-bold text-white sm:text-2xl font-[family-name:var(--font-poppins)]">{selected.titre}</h2>
